@@ -1,0 +1,1623 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HELIQORA· WebGL 3D 分子与微结构散热工作原理全景演示</title>
+  <style>
+    :root {
+      --bg: #050914;
+      --panel: rgba(10, 17, 34, 0.84);
+      --panel-border: rgba(148, 163, 184, 0.22);
+      --ink: #F1F5F9;
+      --muted: #94A3B8;
+      --cyan: #38BDF8;
+      --emerald: #34D399;
+      --amber: #FBBF24;
+      --rose: #FB7185;
+      --violet: #C084FC;
+      --ff-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Inter", sans-serif;
+      --ff-mono: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, #0D1B36 0%, #050914 75%);
+      color: var(--ink); font-family: var(--ff-sans);
+      user-select: none; -webkit-font-smoothing: antialiased;
+    }
+    #glCanvas {
+      position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: grab;
+    }
+    #glCanvas:active { cursor: grabbing; }
+    #labelOverlay {
+      position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 5;
+    }
+
+    /* Floating 3D Callout Labels */
+    .callout-3d {
+      position: absolute; transform: translate(-50%, -50%);
+      background: rgba(7, 13, 28, 0.82); backdrop-filter: blur(8px);
+      border: 1px solid rgba(56, 189, 248, 0.42); border-radius: 9px;
+      padding: 5px 10px; white-space: nowrap; transition: opacity 0.2s, border-color 0.2s;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.45);
+    }
+    .callout-3d.highlight {
+      border-color: #38BDF8; background: rgba(12, 34, 68, 0.94);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.45);
+    }
+    .callout-3d .c-tag {
+      font-family: var(--ff-mono); font-size: 10px; font-weight: 800; letter-spacing: 0.05em;
+      color: var(--cyan); display: block;
+    }
+    .callout-3d .c-title { font-size: 12px; font-weight: 700; color: #fff; }
+    .callout-3d .c-sub { font-size: 10.5px; color: #CBD5E1; display: block; }
+
+    /* Top HUD Header */
+    .top-hud {
+      position: fixed; top: 14px; left: 16px; right: 16px; z-index: 20;
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+      pointer-events: none;
+    }
+    .brand-card {
+      pointer-events: auto;
+      background: var(--panel); backdrop-filter: blur(12px);
+      border: 1px solid var(--panel-border); border-radius: 14px;
+      padding: 10px 16px; display: flex; align-items: center; gap: 12px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+    }
+    .brand-mark {
+      width: 34px; height: 34px; border-radius: 9px;
+      background: linear-gradient(135deg, #0284C7, #38BDF8);
+      display: grid; place-items: center; font-weight: 900; font-size: 15px; color: #fff;
+    }
+    .brand-card h1 { margin: 0; font-size: 15px; font-weight: 800; letter-spacing: -0.01em; }
+    .brand-card .sub { font-size: 11.5px; color: var(--muted); margin-top: 1px; }
+
+    .mode-bar {
+      pointer-events: auto;
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+      background: var(--panel); backdrop-filter: blur(12px);
+      border: 1px solid var(--panel-border); border-radius: 14px; padding: 6px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+    }
+    .pill-btn {
+      border: 1px solid transparent; background: transparent; color: #CBD5E1;
+      padding: 7px 13px; border-radius: 9px; font-size: 12px; font-weight: 700;
+      cursor: pointer; transition: all 0.16s; font-family: var(--ff-sans);
+    }
+    .pill-btn:hover { background: rgba(255,255,255,0.08); color: #fff; }
+    .pill-btn.active { background: #0284C7; color: #fff; border-color: #38BDF8; }
+    .pill-btn.warn.active { background: #B45309; border-color: #FBBF24; }
+    .pill-btn.danger.active { background: #BE123C; border-color: #FB7185; }
+    .icon-btn {
+      border: 1px solid rgba(148,163,184,0.28); background: rgba(255,255,255,0.06);
+      color: #E2E8F0; padding: 7px 11px; border-radius: 9px; font-size: 12px; font-weight: 600;
+      cursor: pointer; transition: all 0.15s; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .icon-btn:hover { background: rgba(56,189,248,0.18); border-color: #38BDF8; color: #fff; }
+    .icon-btn.playing { background: #059669; border-color: #34D399; color: #fff; }
+
+    /* Left Scientific Narrative Card */
+    .story-panel {
+      position: fixed; left: 16px; top: 82px; bottom: 92px; width: 350px; z-index: 15;
+      display: flex; flex-direction: column; gap: 10px; pointer-events: none;
+    }
+    .glass-box {
+      pointer-events: auto;
+      background: var(--panel); backdrop-filter: blur(14px);
+      border: 1px solid var(--panel-border); border-radius: 16px;
+      padding: 15px 16px; box-shadow: 0 12px 32px rgba(0,0,0,0.4);
+      overflow-y: auto;
+    }
+    .step-badge {
+      display: inline-block; font-family: var(--ff-mono); font-size: 10.5px; font-weight: 800;
+      padding: 3px 8px; border-radius: 999px; background: rgba(56,189,248,0.18);
+      color: #7DD3FC; border: 1px solid rgba(56,189,248,0.35); margin-bottom: 6px;
+    }
+    .story-title { margin: 0 0 6px; font-size: 16.5px; font-weight: 800; line-height: 1.3; }
+    .story-desc { margin: 0 0 10px; font-size: 12.8px; color: #CBD5E1; line-height: 1.65; }
+    .formula-box {
+      background: rgba(2, 6, 23, 0.72); border: 1px solid rgba(56,189,248,0.28);
+      border-radius: 10px; padding: 9px 12px; font-family: var(--ff-mono); font-size: 11.8px;
+      color: #7DD3FC; margin-bottom: 10px; line-height: 1.5;
+    }
+    .mechanism-list {
+      margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 7px;
+    }
+    .mechanism-list li {
+      font-size: 12px; color: #E2E8F0; line-height: 1.52;
+      padding: 7px 9px; border-radius: 9px; background: rgba(255,255,255,0.045);
+      border-left: 3px solid var(--cyan);
+    }
+    .mechanism-list li strong { color: #fff; }
+    .mechanism-list li.amber { border-left-color: var(--amber); }
+    .mechanism-list li.violet { border-left-color: var(--violet); }
+    .mechanism-list li.emerald { border-left-color: var(--emerald); }
+    .mechanism-list li.rose { border-left-color: var(--rose); }
+
+    /* Legend strip inside left panel */
+    .legend-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px;
+    }
+    .legend-item {
+      display: flex; align-items: center; gap: 7px; font-size: 11.2px; color: #CBD5E1;
+      background: rgba(255,255,255,0.04); padding: 5px 8px; border-radius: 7px;
+    }
+    .dot { width: 9px; height: 9px; border-radius: 50%; shrink: 0; flex-shrink: 0; }
+
+    /* Right Telemetry & Interactive Controls */
+    .control-panel {
+      position: fixed; right: 16px; top: 82px; width: 300px; z-index: 15;
+      display: flex; flex-direction: column; gap: 10px; max-height: calc(100vh - 174px);
+    }
+    .sec-head {
+      font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--muted); margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .slider-row { margin-bottom: 11px; }
+    .slider-row:last-child { margin-bottom: 0; }
+    .slider-top {
+      display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; color: #E2E8F0;
+    }
+    .slider-val { font-family: var(--ff-mono); font-weight: 700; color: var(--cyan); }
+    input[type=range] {
+      width: 100%; accent-color: #38BDF8; cursor: pointer; height: 5px;
+    }
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding-top: 8px; margin-top: 8px; border-top: 1px solid rgba(148,163,184,0.16);
+      font-size: 12px; color: #E2E8F0;
+    }
+    .switch-btn {
+      border: 1px solid rgba(56,189,248,0.4); background: rgba(56,189,248,0.14);
+      color: #7DD3FC; border-radius: 8px; padding: 4px 10px; font-size: 11.5px; font-weight: 700;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .switch-btn.off { background: rgba(251,191,36,0.16); border-color: #FBBF24; color: #FDE68A; }
+
+    /* Live Thermal Telemetry */
+    .kpi-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .kpi-tile {
+      background: rgba(2, 6, 23, 0.65); border: 1px solid rgba(148,163,184,0.18);
+      border-radius: 10px; padding: 9px 10px;
+    }
+    .kpi-tile .k-lbl { font-size: 10.5px; color: var(--muted); }
+    .kpi-tile .k-num { font-family: var(--ff-mono); font-size: 19px; font-weight: 800; margin-top: 2px; }
+    .kpi-tile .k-sub { font-size: 10px; color: #94A3B8; margin-top: 1px; }
+
+    .bar-stat { margin-bottom: 7px; }
+    .bar-stat:last-child { margin-bottom: 0; }
+    .bar-top { display: flex; justify-content: space-between; font-size: 11px; color: #CBD5E1; margin-bottom: 3px; }
+    .bar-track { height: 6px; border-radius: 999px; background: rgba(255,255,255,0.09); overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.25s; }
+
+    .alert-banner {
+      margin-top: 9px; padding: 8px 10px; border-radius: 9px; font-size: 11.5px; font-weight: 700;
+      display: flex; align-items: center; gap: 8px; border: 1px solid;
+      transition: all 0.2s;
+    }
+    .alert-ok { background: rgba(16,185,129,0.14); border-color: rgba(52,211,153,0.4); color: #6EE7B7; }
+    .alert-warn { background: rgba(245,158,11,0.16); border-color: rgba(251,191,36,0.45); color: #FDE68A; }
+    .alert-danger {
+      background: rgba(225,29,72,0.22); border-color: #FB7185; color: #FDA4AF;
+      animation: pulseAlert 1s infinite;
+    }
+    @keyframes pulseAlert {
+      0%, 100% { box-shadow: 0 0 0 rgba(251,113,133,0); }
+      50% { box-shadow: 0 0 18px rgba(251,113,133,0.55); }
+    }
+
+    /* Bottom Step Timeline */
+    .bottom-dock {
+      position: fixed; left: 16px; right: 16px; bottom: 14px; z-index: 20;
+      display: flex; align-items: center; justify-content: center; pointer-events: none;
+    }
+    .timeline-bar {
+      pointer-events: auto;
+      background: var(--panel); backdrop-filter: blur(14px);
+      border: 1px solid var(--panel-border); border-radius: 16px;
+      padding: 7px 10px; display: flex; align-items: center; gap: 6px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.45); overflow-x: auto; max-width: 100%;
+    }
+    .step-btn {
+      border: 1px solid rgba(148,163,184,0.2); background: rgba(255,255,255,0.04);
+      color: #CBD5E1; padding: 7px 12px; border-radius: 10px; font-size: 12px; font-weight: 700;
+      cursor: pointer; white-space: nowrap; transition: all 0.16s; font-family: var(--ff-sans);
+      display: flex; align-items: center; gap: 6px;
+    }
+    .step-btn:hover { background: rgba(56,189,248,0.14); color: #fff; }
+    .step-btn.active {
+      background: linear-gradient(135deg, #0284C7, #2563EB);
+      border-color: #7DD3FC; color: #fff; box-shadow: 0 4px 14px rgba(37,99,235,0.45);
+    }
+    .step-num {
+      font-family: var(--ff-mono); font-size: 10.5px; padding: 1px 5px; border-radius: 5px;
+      background: rgba(0,0,0,0.28);
+    }
+
+    .hint-chip {
+      position: fixed; bottom: 76px; left: 50%; transform: translateX(-50%); z-index: 10;
+      font-size: 11px; color: rgba(203,213,225,0.75); background: rgba(5,9,20,0.65);
+      border: 1px solid rgba(148,163,184,0.18); border-radius: 999px; padding: 4px 12px;
+      pointer-events: none;
+    }
+
+    body.zen-mode .story-panel,
+    body.zen-mode .control-panel { display: none; }
+
+    @media (max-width: 1120px) {
+      .story-panel { width: 295px; }
+      .control-panel { width: 265px; }
+    }
+    @media (max-width: 860px) {
+      .story-panel, .control-panel { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="glCanvas"></canvas>
+  <div id="labelOverlay"></div>
+
+  <!-- Top HUD -->
+  <header class="top-hud">
+    <div class="brand-card">
+      <div class="brand-mark">HQ</div>
+      <div>
+        <h1>HELIQORA· 3D 分子与微结构散热原理仿真</h1>
+        <div class="sub">Native WebGL 实时光-热-湿-气多物理场可视化 · 第一性原理 × TRIZ #1 / #13 / #15</div>
+      </div>
+    </div>
+
+    <div class="mode-bar">
+      <button type="button" class="pill-btn active" data-mode="aegis">HELIQORA</button>
+      <button type="button" class="pill-btn warn" data-mode="fan">对比：传统腰挂正压风扇服</button>
+      <button type="button" class="pill-btn danger" data-mode="cotton">对比：普通纯棉反光衣</button>
+      <button type="button" class="icon-btn" id="autoTourBtn">▶ 自动分步演示</button>
+      <button type="button" class="icon-btn" id="toggleLabelsBtn">隐藏 3D 标注</button>
+      <button type="button" class="icon-btn" id="zenBtn">纯净录屏视角</button>
+      <a class="icon-btn" href="HELIQORA_Conrad_Business_Plan.html">← 返回商业计划书</a>
+    </div>
+  </header>
+
+  <!-- Left Scientific Explanation Panel -->
+  <aside class="story-panel">
+    <div class="glass-box" style="flex:1;">
+      <span id="storyBadge" class="step-badge">STEP 0 / 5 · FULL SYSTEM</span>
+      <h2 id="storyTitle" class="story-title"></h2>
+      <p id="storyDesc" class="story-desc"></p>
+      <div id="storyFormula" class="formula-box"></div>
+      <ul id="storyBullets" class="mechanism-list"></ul>
+
+      <div style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(148,163,184,0.16);">
+        <div class="sec-head" style="margin-bottom:6px;"><span>3D 粒子与分子色标图例</span></div>
+        <div class="legend-grid">
+          <div class="legend-item"><span class="dot" style="background:#FBBF24;box-shadow:0 0 8px #FBBF24;"></span>太阳短波辐射 (0.3–2.5μm)</div>
+          <div class="legend-item"><span class="dot" style="background:#E879F9;box-shadow:0 0 8px #E879F9;"></span>中红外辐射 (8–13μm)</div>
+          <div class="legend-item"><span class="dot" style="background:#38BDF8;box-shadow:0 0 8px #38BDF8;"></span>液态汗水 / 毛细泵送</div>
+          <div class="legend-item"><span class="dot" style="background:#2DD4BF;box-shadow:0 0 8px #2DD4BF;"></span>微负压抽离水蒸气</div>
+          <div class="legend-item"><span class="dot" style="background:#E2E8F0;box-shadow:0 0 8px #fff;"></span>TiO₂ / BaSO₄ 散射微粒</div>
+          <div class="legend-item"><span class="dot" style="background:#FB7185;box-shadow:0 0 8px #FB7185;"></span>皮肤热负荷 / 热预警</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Right Controls & Real-Time Physics Telemetry -->
+  <aside class="control-panel">
+    <div class="glass-box">
+      <div class="sec-head">
+        <span>实时热力学仪表盘</span>
+        <span id="modeTag" style="color:#34D399;font-family:var(--ff-mono);">HELIQORA</span>
+      </div>
+
+      <div class="kpi-pair">
+        <div class="kpi-tile">
+          <div class="k-lbl">估算衣内微气候</div>
+          <div id="kpiMicroTemp" class="k-num" style="color:#38BDF8;">34.2°C</div>
+          <div id="kpiDrop" class="k-sub">较 41°C 环境降 6.8°C</div>
+        </div>
+        <div class="kpi-tile">
+          <div class="k-lbl">衣内湿度 / PWM</div>
+          <div id="kpiRhPwm" class="k-num" style="color:#34D399;">54%</div>
+          <div id="kpiFanState" class="k-sub">负压抽风 78% · 1.4W</div>
+        </div>
+      </div>
+
+      <div class="bar-stat">
+        <div class="bar-top"><span>太阳热拒止（TiO₂/BaSO₄ 反射）</span><span id="valReflect" style="font-family:var(--ff-mono);color:#FBBF24;">88%</span></div>
+        <div class="bar-track"><div id="barReflect" class="bar-fill" style="width:88%;background:linear-gradient(90deg,#F59E0B,#FDE047);"></div></div>
+      </div>
+      <div class="bar-stat">
+        <div class="bar-top"><span>8–13 μm 红外辐射散热 (Q_rad)</span><span id="valRad" style="font-family:var(--ff-mono);color:#E879F9;">96 W/m²</span></div>
+        <div class="bar-track"><div id="barRad" class="bar-fill" style="width:85%;background:linear-gradient(90deg,#A855F7,#E879F9);"></div></div>
+      </div>
+      <div class="bar-stat">
+        <div class="bar-top"><span>蒸发潜热抽除 (Q_evap · 2.4 MJ/kg)</span><span id="valEvap" style="font-family:var(--ff-mono);color:#2DD4BF;">245 W/m²</span></div>
+        <div class="bar-track"><div id="barEvap" class="bar-fill" style="width:82%;background:linear-gradient(90deg,#0EA5E9,#2DD4BF);"></div></div>
+      </div>
+
+      <div id="alertBanner" class="alert-banner alert-ok">
+        <span>●</span><span id="alertText">微气候安全 · SHT40 闭环运行中</span>
+      </div>
+    </div>
+
+    <div class="glass-box">
+      <div class="sec-head">
+        <span>实时交互工况调节</span>
+        <button type="button" id="resetCamBtn" style="background:none;border:0;color:#38BDF8;font-size:11px;cursor:pointer;font-weight:700;">重置视角</button>
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-top"><span>层级拆解度（Exploded View）</span><span id="valExplode" class="slider-val">68%</span></div>
+        <input id="explodeSlider" type="range" min="0" max="100" value="68" />
+      </div>
+      <div class="slider-row">
+        <div class="slider-top"><span>外界烈日气温（厄尔尼诺热浪）</span><span id="valAmb" class="slider-val">41°C</span></div>
+        <input id="ambSlider" type="range" min="30" max="44" step="0.5" value="41" />
+      </div>
+      <div class="slider-row">
+        <div class="slider-top"><span>劳动出汗强度 / 相对湿度</span><span id="valSweat" class="slider-val">75%</span></div>
+        <input id="sweatSlider" type="range" min="30" max="95" value="75" />
+      </div>
+
+      <div class="toggle-row">
+        <span>电子模组供电（测试断电安全）</span>
+        <button type="button" id="powerToggleBtn" class="switch-btn">通电主动模式</button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="hint-chip">鼠标左键拖拽 360° 旋转 · 滚轮缩放 · 点击下方步骤逐层看懂分子散热机理</div>
+
+  <!-- Bottom 6-Step Guided Timeline -->
+  <nav class="bottom-dock">
+    <div class="timeline-bar" id="stepTimeline">
+      <button type="button" class="step-btn active" data-step="0"><span class="step-num">0</span>全景热平衡</button>
+      <button type="button" class="step-btn" data-step="1"><span class="step-num">1</span>A区·分子辐射制冷</button>
+      <button type="button" class="step-btn" data-step="2"><span class="step-num">2</span>3D蜂窝·微负压抽湿</button>
+      <button type="button" class="step-btn" data-step="3"><span class="step-num">3</span>B区·Janus单向排汗</button>
+      <button type="button" class="step-btn" data-step="4"><span class="step-num">4</span>C区·28°C相变晶格</button>
+      <button type="button" class="step-btn" data-step="5"><span class="step-num">5</span>SHT40闭环与预警</button>
+    </div>
+  </nav>
+
+  <script>
+  (() => {
+    // =========================================================================
+    // 1. SCIENTIFIC STEP DATA (Crystal-clear Molecular & Macro Explanations)
+    // =========================================================================
+    const STEPS = [
+      {
+        badge: "STEP 0 / 5 · FIRST-PRINCIPLES OVERVIEW",
+        title: "五层耦合「光-汗-风」闭环散热全景",
+        desc: "在 40–42°C 厄尔尼诺烈日下，热量来自上方太阳辐射与下方人体代谢。HELIQORA 不再盲目往衣服里吹热风，而是按物理分工构建五层协同结构：外层反光+红外辐射扔热，中层 3D 蜂窝负压抽离饱和蒸汽，内层单向导湿泵汗，局部 28°C 植物相变吸热，再由 SHT40 实时闭环守护。",
+        formula: "Q_net = Q_solar(↓反射≥88%) + Q_metabolic − Q_rad(8–13μm) − Q_evap(2.4 MJ/kg)",
+        bullets: [
+          { cls: "amber", html: "<strong>外层截断输入（A区）</strong>：TiO₂/BaSO₄ 纳米散射微粒反射 ≥85–90% 太阳光，并通过 8–13 μm 大气透明窗口把热辐射向太空。" },
+          { cls: "", html: "<strong>中层反向抽湿（TRIZ #13）</strong>：3.5 mm 抗压 3D 蜂窝网撑起安全气道，后领双微鼓风机向外抽湿，修身零勾挂。" },
+          { cls: "emerald", html: "<strong>内层加速蒸发（B/C区）</strong>：内疏水/外亲水 Janus 网眼单向导汗，叠加 28°C 生物相变冷袋恒温缓冲。" },
+          { cls: "rose", html: "<strong>闭环主动预警（TRIZ #15）</strong>：SHT40 每 10 秒监测温湿，自动 PWM 调速，连续 20 分钟高温触发三短震预警。" }
+        ],
+        cam: { yaw: 0.56, pitch: 0.36, dist: 15.8, targetY: 0.0 },
+        explode: 68,
+        focusLayer: -1
+      },
+      {
+        badge: "STEP 1 / 5 · ZONE A · MOLECULAR RADIATIVE COOLING",
+        title: "A区外层：TiO₂/BaSO₄ 散射微粒与 8–13 μm 分子辐射",
+        desc: "镜头拉近到最外层斜纹纤维表面：传统深色或普通反光面料吸收大量太阳短波能量并烤热皮肤。HELIQORA 在纤维内嵌入 0.3–2.5 μm 级二氧化钛（TiO₂）与硫酸钡（BaSO₄）微纳颗粒，并覆以无氟（PFAS-Free）纳米疏污膜。",
+        formula: "Mie Scattering (d ≈ λ) → R_solar ≥ 85–90% | C–O–C / S=O Vibration → ε_IR(8–13μm) ≥ 0.85",
+        bullets: [
+          { cls: "amber", html: "<strong>米氏散射反射太阳光（金色粒子反弹）</strong>：微纳颗粒尺寸与太阳光波长（0.3–2.5 μm）匹配，将绝大部分紫外与可见光能量直接弹回天空，UPF 50+。" },
+          { cls: "violet", html: "<strong>分子键红外发射（品红粒子射向太空）</strong>：高分子主链与硫酸盐键在 8–13 μm 波段发生强共振发射，热量直接穿过地球大气透明窗口散失，断电仍可纯被动降温 3–5°C。" },
+          { cls: "emerald", html: "<strong>无氟纳米防污屏障</strong>：低表面能无氟整理防止水泥灰、机油与汗盐堵塞微粒光学界面，50 次工业机洗后反射率衰减 ≤ 5%。" }
+        ],
+        cam: { yaw: 0.38, pitch: 0.24, dist: 9.8, targetY: 2.35 },
+        explode: 82,
+        focusLayer: 0
+      },
+      {
+        badge: "STEP 2 / 5 · TRIZ #13 · NEGATIVE-PRESSURE DUCT",
+        title: "中层风道：3.5 mm 抗压 3D 蜂窝网与后领微负压抽湿",
+        desc: "这是我们最核心的 TRIZ #13（反向作用）破局点：外界超过 38°C 时，传统腰挂风扇往里吹风等于用吹风机吹热风，还会把衣服吹鼓勾挂脚手架。我们反其道而行，在后领用双 4010/5010 超薄离心微鼓风机（总功耗仅 ~1.8 W）向外抽气。",
+        formula: "TRIZ #13 Inversion: ΔP < 0 (35–45 L/min) | 3.5 mm 3D Spacer ≥ 2.5 mm Under Harness",
+        bullets: [
+          { cls: "", html: "<strong>六边形 3D 蜂窝抗压支撑</strong>：垂直弹性单丝在背部撑起 3.5 mm 立体微气道，即使背负五点式安全带，仍能保持 ≥2.5 mm 通畅风道不压扁。" },
+          { cls: "emerald", html: "<strong>负压定向抽走饱和蒸汽（青色流线）</strong>：持续打破皮肤表面高湿滞留边界层，降低衣内水汽分压，让下方汗液蒸发速率倍增。" },
+          { cls: "amber", html: "<strong>2.8 mm 防卷入格栅 + 10 秒快拆</strong>：IP54 灌胶防汗防水，修身贴合完全消除鼓衣勾挂隐患，下班 10 秒拔下即可整衣丢进工业洗衣机。" }
+        ],
+        cam: { yaw: -0.45, pitch: 0.28, dist: 10.6, targetY: 0.85 },
+        explode: 88,
+        focusLayer: 1
+      },
+      {
+        badge: "STEP 3 / 5 · ZONE B · JANUS GRADIENT WICKING",
+        title: "B区贴肤层：内疏水 / 外亲水分子梯度与 2.4 MJ/kg 蒸发制冷",
+        desc: "在 42°C 酷暑中，人体最强大的物理降温引擎其实是汗液相变——每蒸发 1 千克汗水可吸收高达 2.4 MJ 热量。但如果汗水闷在皮肤上变成液态湿衣，不仅不制冷还会堵死毛孔。B 区采用不对称 Janus 双面梯度微孔网眼解决这一痛点。",
+        formula: "Capillary Pressure ΔP_cap = 2γ·cosθ / r → One-Way Pump (OMMC ≥ 0.65) | L_v = 2.4 MJ/kg",
+        bullets: [
+          { cls: "", html: "<strong>下层疏水端（贴肤面）</strong>：非极性分子表面排斥液态水珠，防止湿布贴身粘腻，并将汗滴推入锥形微孔通道。" },
+          { cls: "emerald", html: "<strong>上层亲水端（风道面）</strong>：极性亲水基团产生强毛细虹吸力，像无数微型水泵一样单向将汗液抽至上表面迅速铺展成极薄水膜。" },
+          { cls: "violet", html: "<strong>微负压瞬时汽化带走巨量潜热</strong>：水膜遇上层负压干燥气流瞬间汽化，将 2.4 MJ/kg 蒸发潜热转化为持续制冷力——工人越出汗，降温越明显。" }
+        ],
+        cam: { yaw: 0.62, pitch: 0.16, dist: 9.8, targetY: -0.75 },
+        explode: 90,
+        focusLayer: 2
+      },
+      {
+        badge: "STEP 4 / 5 · ZONE C · 28°C BIO-PCM LATTICE",
+        title: "C区核心血管位：28°C 植物基相变分子晶格恒温吸热",
+        desc: "在颈动脉与后腰核心血管区，我们在轻薄插袋内配置仅 180 g 的 28°C 植物基相变材料（Bio-PCM）。不同于 0°C 冰背心冰冷刺骨且表面大量结露打湿内衣，28°C 相变点精准落在人体舒适凉感区与露点之上。",
+        formula: "Solid Crystal → Liquid Disordered Phase at T_m = 28°C | ΔH_fusion ≈ 180–210 J/g",
+        bullets: [
+          { cls: "", html: "<strong>有序晶格 → 吸热相变（蓝青色分子点阵）</strong>：当体温升高至 28°C 以上，植物基长链分子吸收大量熔化潜热从有序固态转为液态，把局部温度死死锚定在舒适平台。" },
+          { cls: "emerald", html: "<strong>15–20 分钟冷水即可复原，无需冰箱</strong>：工地或环卫驿站一桶 20°C 凉自来水浸泡十几分钟即可重新结晶放热，彻底摆脱冷链依赖。" },
+          { cls: "amber", html: "<strong>仅重 180 g 且无结露</strong>：比传统 2 kg 冰背心轻 90%，局部精准凉感护心脑，不刺激血管骤缩。" }
+        ],
+        cam: { yaw: -0.62, pitch: 0.26, dist: 10.2, targetY: -1.65 },
+        explode: 86,
+        focusLayer: 3
+      },
+      {
+        badge: "STEP 5 / 5 · TRIZ #15 · SHT40 CLOSED-LOOP & EHS ALERT",
+        title: "神经闭环层：SHT40 传感、无感调速与热射病震动预警",
+        desc: "一线工人访谈告诉我们：戴着厚重劳保手套根本没法按衣服上的三档小开关，更可怕的是劳力型热射病发作前往往悄无声息。我们在脊柱风道内嵌入工业级 SHT40 温湿传感器与宽温 MCU，打造全自动安全闭环。",
+        formula: "10s Sample (T_in, RH_in) → Sleep (<34.5°C) / PWM 35–100% / Alert (HI ≥ 40°C × 20 min)",
+        bullets: [
+          { cls: "emerald", html: "<strong>低于 34.5°C / 65% RH 自动 0 dB 休眠</strong>：阴凉时段完全省电，仅靠 A 区被动辐射降温；暴晒出汗立刻无级升速，单班续航提升 40% 至 ≥8 小时。" },
+          { cls: "rose", html: "<strong>20 分钟高危热负荷三短震预警</strong>：拖动右侧温度滑块到 43°C+、湿度 88%+ 即可实时观察——腰侧马达发出三短震脉冲与红光警示，及时提醒停工补水降温。" },
+          { cls: "amber", html: "<strong>55°C 过温断电 + 失效安全底线</strong>：电池内置 55°C 硬件断电保护；即便彻底断电（点击右侧“断电测试”），A/B 区仍稳稳保留 3–5°C 纯被动防晒降温。" }
+        ],
+        cam: { yaw: 0.25, pitch: 0.34, dist: 12.6, targetY: -0.2 },
+        explode: 72,
+        focusLayer: 4
+      }
+    ];
+
+    // =========================================================================
+    // 2. NATIVE WEBGL ENGINE (Real GPU 3D Shaders, Lighting & Particle Physics)
+    // =========================================================================
+    const canvas = document.getElementById("glCanvas");
+    const gl = canvas.getContext("webgl", { antialias: true, alpha: true });
+    if (!gl) {
+      document.body.innerHTML = "<div style='padding:40px;color:#fff;'>当前浏览器不支持 WebGL，请使用最新版 Chrome / Safari / Edge 打开。</div>";
+      return;
+    }
+
+    // --- Minimal 4x4 Matrix Math ---
+    function mat4Identity() {
+      return new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]);
+    }
+    function mat4Mul(a, b) {
+      const out = new Float32Array(16);
+      for (let c = 0; c < 4; c++) {
+        for (let r = 0; r < 4; r++) {
+          out[c*4+r] = a[0*4+r]*b[c*4+0] + a[1*4+r]*b[c*4+1] + a[2*4+r]*b[c*4+2] + a[3*4+r]*b[c*4+3];
+        }
+      }
+      return out;
+    }
+    function mat4Perspective(fovRad, aspect, near, far) {
+      const f = 1.0 / Math.tan(fovRad / 2);
+      const nf = 1 / (near - far);
+      return new Float32Array([
+        f / aspect, 0, 0, 0,
+        0, f, 0, 0,
+        0, 0, (far + near) * nf, -1,
+        0, 0, (2 * far * near) * nf, 0
+      ]);
+    }
+    function mat4LookAt(eye, center, up) {
+      let zx = eye[0]-center[0], zy = eye[1]-center[1], zz = eye[2]-center[2];
+      let len = Math.hypot(zx, zy, zz) || 1; zx/=len; zy/=len; zz/=len;
+      let xx = up[1]*zz - up[2]*zy, xy = up[2]*zx - up[0]*zz, xz = up[0]*zy - up[1]*zx;
+      len = Math.hypot(xx, xy, xz) || 1; xx/=len; xy/=len; xz/=len;
+      const yx = zy*xz - zz*xy, yy = zz*xx - zx*xz, yz = zx*xy - zy*xx;
+      return new Float32Array([
+        xx, yx, zx, 0,
+        xy, yy, zy, 0,
+        xz, yz, zz, 0,
+        -(xx*eye[0]+xy*eye[1]+xz*eye[2]),
+        -(yx*eye[0]+yy*eye[1]+yz*eye[2]),
+        -(zx*eye[0]+zy*eye[1]+zz*eye[2]),
+        1
+      ]);
+    }
+    function mat4TRS(tx, ty, tz, rx, ry, rz, sx, sy, sz) {
+      const cx=Math.cos(rx), sxr=Math.sin(rx);
+      const cy=Math.cos(ry), syr=Math.sin(ry);
+      const cz=Math.cos(rz), szr=Math.sin(rz);
+      // R = Ry * Rx * Rz
+      const m00 = cy*cz + syr*sxr*szr, m01 = cx*szr, m02 = -syr*cz + cy*sxr*szr;
+      const m10 = -cy*szr + syr*sxr*cz, m11 = cx*cz, m12 = syr*szr + cy*sxr*cz;
+      const m20 = syr*cx, m21 = -sxr, m22 = cy*cx;
+      return new Float32Array([
+        m00*sx, m01*sx, m02*sx, 0,
+        m10*sy, m11*sy, m12*sy, 0,
+        m20*sz, m21*sz, m22*sz, 0,
+        tx, ty, tz, 1
+      ]);
+    }
+    function project3D(vp, x, y, z, w, h) {
+      const cx = vp[0]*x + vp[4]*y + vp[8]*z + vp[12];
+      const cy = vp[1]*x + vp[5]*y + vp[9]*z + vp[13];
+      const cw = vp[3]*x + vp[7]*y + vp[11]*z + vp[15];
+      if (cw <= 0.05) return null;
+      return {
+        x: (cx / cw * 0.5 + 0.5) * w,
+        y: (-cy / cw * 0.5 + 0.5) * h,
+        depth: cw
+      };
+    }
+
+    // --- Compile Shaders ---
+    function compileShader(type, src) {
+      const s = gl.createShader(type);
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+        throw new Error(gl.getShaderInfoLog(s));
+      }
+      return s;
+    }
+    function createProgram(vsSrc, fsSrc) {
+      const p = gl.createProgram();
+      gl.attachShader(p, compileShader(gl.VERTEX_SHADER, vsSrc));
+      gl.attachShader(p, compileShader(gl.FRAGMENT_SHADER, fsSrc));
+      gl.linkProgram(p);
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+        throw new Error(gl.getProgramInfoLog(p));
+      }
+      return p;
+    }
+
+    // Mesh Program (Phong + Rim Fresnel + Emissive + Alpha)
+    const meshProg = createProgram(
+      `attribute vec3 aPos;
+       attribute vec3 aNorm;
+       uniform mat4 uVP;
+       uniform mat4 uModel;
+       varying vec3 vWorldPos;
+       varying vec3 vNorm;
+       void main() {
+         vec4 wp = uModel * vec4(aPos, 1.0);
+         vWorldPos = wp.xyz;
+         vNorm = normalize(mat3(uModel) * aNorm);
+         gl_Position = uVP * wp;
+       }`,
+      `precision mediump float;
+       varying vec3 vWorldPos;
+       varying vec3 vNorm;
+       uniform vec3 uCamPos;
+       uniform vec4 uColor;
+       uniform vec3 uEmissive;
+       uniform float uShininess;
+       uniform float uRimPower;
+       uniform vec3 uRimColor;
+       void main() {
+         vec3 N = normalize(vNorm);
+         vec3 V = normalize(uCamPos - vWorldPos);
+         vec3 L1 = normalize(vec3(0.45, 0.85, 0.55));
+         vec3 L2 = normalize(vec3(-0.7, -0.35, -0.5));
+         float diff1 = max(dot(N, L1), 0.0);
+         float diff2 = max(dot(N, L2), 0.0) * 0.35;
+         vec3 H = normalize(L1 + V);
+         float spec = pow(max(dot(N, H), 0.0), uShininess) * 0.42;
+         float rim = pow(1.0 - max(dot(N, V), 0.0), uRimPower) * 0.55;
+         vec3 col = uColor.rgb * (0.28 + 0.72 * diff1 + diff2) + vec3(spec) + uRimColor * rim + uEmissive;
+         gl_FragColor = vec4(col, uColor.a);
+       }`
+    );
+
+    // Particle Program (Glowing Soft Radial Photons / Water / Vapor Molecules)
+    const particleProg = createProgram(
+      `attribute vec3 aPos;
+       attribute vec4 aColor;
+       attribute float aSize;
+       uniform mat4 uVP;
+       uniform float uPixelRatio;
+       varying vec4 vColor;
+       void main() {
+         vec4 clip = uVP * vec4(aPos, 1.0);
+         gl_Position = clip;
+         gl_PointSize = clamp((aSize * 210.0 * uPixelRatio) / max(clip.w, 1.0), 2.0, 44.0);
+         vColor = aColor;
+       }`,
+      `precision mediump float;
+       varying vec4 vColor;
+       void main() {
+         vec2 uv = gl_PointCoord - vec2(0.5);
+         float d = length(uv);
+         if (d > 0.5) discard;
+         float core = smoothstep(0.5, 0.04, d);
+         float glow = pow(core, 1.65);
+         vec3 c = vColor.rgb + vec3(0.32) * smoothstep(0.24, 0.0, d);
+         gl_FragColor = vec4(c, vColor.a * glow);
+       }`
+    );
+
+    // Line Program (Reference Grid & Molecular Bonds / Streamlines)
+    const lineProg = createProgram(
+      `attribute vec3 aPos;
+       attribute vec4 aColor;
+       uniform mat4 uVP;
+       varying vec4 vColor;
+       void main() {
+         gl_Position = uVP * vec4(aPos, 1.0);
+         vColor = aColor;
+       }`,
+      `precision mediump float;
+       varying vec4 vColor;
+       void main() { gl_FragColor = vColor; }`
+    );
+
+    // --- Procedural Geometry Builders ---
+    function uploadMesh(positions, normals, indices) {
+      const vb = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, vb);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(positions), gl.STATIC_DRAW);
+      const nb = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, nb);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(normals), gl.STATIC_DRAW);
+      const ib = gl.createBuffer();
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(indices), gl.STATIC_DRAW);
+      return { vb, nb, ib, count: indices.length };
+    }
+
+    function createBoxMesh() {
+      const p = [
+        // +Y
+        -0.5, 0.5,-0.5,  0.5, 0.5,-0.5,  0.5, 0.5, 0.5, -0.5, 0.5, 0.5,
+        // -Y
+        -0.5,-0.5, 0.5,  0.5,-0.5, 0.5,  0.5,-0.5,-0.5, -0.5,-0.5,-0.5,
+        // +Z
+        -0.5,-0.5, 0.5, -0.5, 0.5, 0.5,  0.5, 0.5, 0.5,  0.5,-0.5, 0.5,
+        // -Z
+         0.5,-0.5,-0.5,  0.5, 0.5,-0.5, -0.5, 0.5,-0.5, -0.5,-0.5,-0.5,
+        // +X
+         0.5,-0.5, 0.5,  0.5, 0.5, 0.5,  0.5, 0.5,-0.5,  0.5,-0.5,-0.5,
+        // -X
+        -0.5,-0.5,-0.5, -0.5, 0.5,-0.5, -0.5, 0.5, 0.5, -0.5,-0.5, 0.5
+      ];
+      const n = [
+        0,1,0, 0,1,0, 0,1,0, 0,1,0,
+        0,-1,0, 0,-1,0, 0,-1,0, 0,-1,0,
+        0,0,1, 0,0,1, 0,0,1, 0,0,1,
+        0,0,-1, 0,0,-1, 0,0,-1, 0,0,-1,
+        1,0,0, 1,0,0, 1,0,0, 1,0,0,
+        -1,0,0, -1,0,0, -1,0,0, -1,0,0
+      ];
+      const idx = [];
+      for (let f = 0; f < 6; f++) {
+        const o = f * 4;
+        idx.push(o, o+1, o+2, o, o+2, o+3);
+      }
+      return uploadMesh(p, n, idx);
+    }
+
+    function createSphereMesh(lat = 10, lon = 14) {
+      const p = [], n = [], idx = [];
+      for (let i = 0; i <= lat; i++) {
+        const th = i * Math.PI / lat, sth = Math.sin(th), cth = Math.cos(th);
+        for (let j = 0; j <= lon; j++) {
+          const ph = j * 2 * Math.PI / lon, sph = Math.sin(ph), cph = Math.cos(ph);
+          const x = cph * sth, y = cth, z = sph * sth;
+          p.push(x * 0.5, y * 0.5, z * 0.5);
+          n.push(x, y, z);
+        }
+      }
+      for (let i = 0; i < lat; i++) {
+        for (let j = 0; j < lon; j++) {
+          const a = i * (lon + 1) + j, b = a + lon + 1;
+          idx.push(a, b, a + 1, b, b + 1, a + 1);
+        }
+      }
+      return uploadMesh(p, n, idx);
+    }
+
+    function createCylinderMesh(segs = 18) {
+      const p = [], n = [], idx = [];
+      for (let i = 0; i <= segs; i++) {
+        const a = i * 2 * Math.PI / segs, ca = Math.cos(a), sa = Math.sin(a);
+        p.push(ca * 0.5,  0.5, sa * 0.5); n.push(ca, 0, sa);
+        p.push(ca * 0.5, -0.5, sa * 0.5); n.push(ca, 0, sa);
+      }
+      for (let i = 0; i < segs; i++) {
+        const o = i * 2;
+        idx.push(o, o+1, o+2, o+1, o+3, o+2);
+      }
+      // Top & bottom caps
+      const topCenter = p.length / 3;
+      p.push(0, 0.5, 0); n.push(0, 1, 0);
+      for (let i = 0; i <= segs; i++) {
+        const a = i * 2 * Math.PI / segs;
+        p.push(Math.cos(a)*0.5, 0.5, Math.sin(a)*0.5); n.push(0, 1, 0);
+      }
+      for (let i = 0; i < segs; i++) idx.push(topCenter, topCenter+1+i+1, topCenter+1+i);
+
+      const botCenter = p.length / 3;
+      p.push(0, -0.5, 0); n.push(0, -1, 0);
+      for (let i = 0; i <= segs; i++) {
+        const a = i * 2 * Math.PI / segs;
+        p.push(Math.cos(a)*0.5, -0.5, Math.sin(a)*0.5); n.push(0, -1, 0);
+      }
+      for (let i = 0; i < segs; i++) idx.push(botCenter, botCenter+1+i, botCenter+1+i+1);
+
+      return uploadMesh(p, n, idx);
+    }
+
+    // Build a single batched 3D Hexagonal Honeycomb Spacer Mesh for fast GPU draw
+    function createHoneycombMesh(cols = 6, rows = 4, radius = 0.62, height = 0.72) {
+      const p = [], n = [], idx = [];
+      function addQuad(v0, v1, v2, v3, nx, ny, nz) {
+        const o = p.length / 3;
+        p.push(...v0, ...v1, ...v2, ...v3);
+        n.push(nx,ny,nz, nx,ny,nz, nx,ny,nz, nx,ny,nz);
+        idx.push(o, o+1, o+2, o, o+2, o+3);
+      }
+      const dx = radius * 1.54, dz = radius * Math.sqrt(3) * 1.02;
+      const wallT = 0.055;
+      for (let c = 0; c < cols; c++) {
+        for (let r = 0; r < rows; r++) {
+          const cx = (c - (cols - 1) / 2) * dx;
+          const cz = (r - (rows - 1) / 2) * dz + (c % 2 ? dz * 0.5 : 0);
+          if (Math.abs(cx) > 3.6 || Math.abs(cz) > 2.35) continue;
+          for (let k = 0; k < 6; k++) {
+            const a0 = k * Math.PI / 3, a1 = (k + 1) * Math.PI / 3;
+            const rIn = radius - wallT, rOut = radius;
+            const x0o = cx + Math.cos(a0)*rOut, z0o = cz + Math.sin(a0)*rOut;
+            const x1o = cx + Math.cos(a1)*rOut, z1o = cz + Math.sin(a1)*rOut;
+            const x0i = cx + Math.cos(a0)*rIn,  z0i = cz + Math.sin(a0)*rIn;
+            const x1i = cx + Math.cos(a1)*rIn,  z1i = cz + Math.sin(a1)*rIn;
+            const nx = Math.cos((a0+a1)/2), nz = Math.sin((a0+a1)/2);
+            // Outer wall
+            addQuad([x0o, height/2, z0o], [x0o,-height/2, z0o], [x1o,-height/2, z1o], [x1o, height/2, z1o], nx, 0, nz);
+            // Inner wall
+            addQuad([x1i, height/2, z1i], [x1i,-height/2, z1i], [x0i,-height/2, z0i], [x0i, height/2, z0i], -nx, 0, -nz);
+            // Top rim
+            addQuad([x0i, height/2, z0i], [x0o, height/2, z0o], [x1o, height/2, z1o], [x1i, height/2, z1i], 0, 1, 0);
+          }
+        }
+      }
+      return uploadMesh(p, n, idx);
+    }
+
+    const boxMesh = createBoxMesh();
+    const sphereMesh = createSphereMesh(10, 14);
+    const cylMesh = createCylinderMesh(16);
+    const honeycombMesh = createHoneycombMesh(7, 5, 0.56, 0.68);
+
+    // Precompute TiO2/BaSO4 nanoparticle cluster coordinates on Layer 0 (Zone A)
+    const nanoParticles = [];
+    for (let ix = -6; ix <= 6; ix++) {
+      for (let iz = -4; iz <= 4; iz++) {
+        const jx = Math.sin(ix * 12.7 + iz * 31.1) * 0.22;
+        const jz = Math.cos(ix * 19.3 + iz * 7.7) * 0.22;
+        const size = 0.14 + (Math.abs(Math.sin(ix * 3.1 + iz * 5.7)) * 0.12);
+        const isBa = ((ix + iz) & 1) === 0;
+        nanoParticles.push({ x: ix * 0.54 + jx, z: iz * 0.52 + jz, r: size, isBa });
+      }
+    }
+
+    // Precompute Janus micro-pore capillary channels on Layer 2 (Zone B)
+    const capillaryPores = [];
+    for (let ix = -4; ix <= 4; ix++) {
+      for (let iz = -2; iz <= 2; iz++) {
+        capillaryPores.push({ x: ix * 0.78, z: iz * 0.85 });
+      }
+    }
+
+    // Precompute 28°C Bio-PCM molecular lattice nodes (Zone C, localized under neck/spine)
+    const pcmNodes = [];
+    for (let ix = -3; ix <= 3; ix++) {
+      for (let iz = -2; iz <= 2; iz++) {
+        pcmNodes.push({
+          bx: -1.6 + ix * 0.42,
+          bz: iz * 0.42,
+          phase: ix * 0.9 + iz * 1.4
+        });
+      }
+    }
+
+    // =========================================================================
+    // 3. REAL-TIME PARTICLE PHYSICS SYSTEM (Solar / IR / Sweat / Negative-P Vapor)
+    // =========================================================================
+    const N_SOLAR = 110;
+    const N_IR = 85;
+    const N_SWEAT = 95;
+    const N_VAPOR = 135;
+    const N_ALERT = 48;
+    const TOTAL_PARTICLES = N_SOLAR + N_IR + N_SWEAT + N_VAPOR + N_ALERT;
+
+    const particles = [];
+    function initParticles() {
+      // Solar shortwave photons (0.3-2.5 um)
+      for (let i = 0; i < N_SOLAR; i++) {
+        particles.push({
+          kind: "solar",
+          x: (Math.random() - 0.5) * 7.2,
+          y: 2.8 + Math.random() * 4.0,
+          z: (Math.random() - 0.5) * 4.6,
+          vx: 0, vy: -2.2 - Math.random() * 1.1, vz: 0,
+          reflected: false,
+          seed: Math.random() * 10
+        });
+      }
+      // Mid-IR radiative emission photons (8-13 um)
+      for (let i = 0; i < N_IR; i++) {
+        particles.push({
+          kind: "ir",
+          x: (Math.random() - 0.5) * 6.8,
+          y: 2.0 + Math.random() * 4.5,
+          z: (Math.random() - 0.5) * 4.2,
+          vy: 1.5 + Math.random() * 0.9,
+          seed: Math.random() * 6.28
+        });
+      }
+      // Liquid sweat molecules pumped upward through Janus gradient mesh
+      for (let i = 0; i < N_SWEAT; i++) {
+        const pore = capillaryPores[i % capillaryPores.length];
+        particles.push({
+          kind: "sweat",
+          px: pore.x + (Math.random() - 0.5) * 0.14,
+          pz: pore.z + (Math.random() - 0.5) * 0.14,
+          t: Math.random(),
+          speed: 0.35 + Math.random() * 0.32
+        });
+      }
+      // Evaporated water vapor sucked along 3D honeycomb toward rear-collar blower
+      for (let i = 0; i < N_VAPOR; i++) {
+        particles.push({
+          kind: "vapor",
+          x: -3.2 + Math.random() * 6.4,
+          y: 0.0,
+          z: (Math.random() - 0.5) * 4.1,
+          speed: 1.6 + Math.random() * 1.4,
+          seed: Math.random() * 6.28,
+          exhausted: false,
+          exT: 0
+        });
+      }
+      // Haptic heatstroke alert ripple ring particles
+      for (let i = 0; i < N_ALERT; i++) {
+        particles.push({
+          kind: "alert",
+          angle: (i / N_ALERT) * Math.PI * 2,
+          ring: i % 3
+        });
+      }
+    }
+    initParticles();
+
+    const pPosBuf = gl.createBuffer();
+    const pColBuf = gl.createBuffer();
+    const pSizeBuf = gl.createBuffer();
+    const pPosArr = new Float32Array(TOTAL_PARTICLES * 3);
+    const pColArr = new Float32Array(TOTAL_PARTICLES * 4);
+    const pSizeArr = new Float32Array(TOTAL_PARTICLES);
+
+    // Line buffers for reference grid & molecular bonds
+    const linePosBuf = gl.createBuffer();
+    const lineColBuf = gl.createBuffer();
+
+    // =========================================================================
+    // 4. INTERACTIVE STATE & PHYSICS MODEL
+    // =========================================================================
+    const state = {
+      mode: "aegis",       // 'aegis' | 'fan' | 'cotton'
+      step: 0,
+      explode: 0.68,
+      targetExplode: 0.68,
+      ambTemp: 41.0,
+      sweatPct: 75,
+      powered: true,
+      showLabels: true,
+      autoTour: false,
+      autoTimer: 0,
+      cam: { yaw: 0.56, pitch: 0.36, dist: 15.8, targetY: 0.0 },
+      targetCam: { yaw: 0.56, pitch: 0.36, dist: 15.8, targetY: 0.0 },
+      dragging: false,
+      lastX: 0, lastY: 0,
+      fanAngle: 0
+    };
+
+    function computePhysics() {
+      const T = state.ambTemp;
+      const S = state.sweatPct;
+      if (state.mode === "aegis") {
+        const reflect = 88; // %
+        const qRad = Math.round(78 + (T - 30) * 1.6);
+        const sleep = (!state.powered) || (T < 34.5 && S < 65);
+        const pwm = !state.powered ? 0 : (sleep ? 0 : Math.min(100, Math.max(35, Math.round(35 + (T - 34) * 5.2 + (S - 50) * 0.65))));
+        const powerW = +(pwm / 100 * 1.8).toFixed(2);
+        const qEvap = Math.round(70 + S * 1.15 + pwm * 1.15);
+        const passiveDrop = 3.2 + Math.max(0, (T - 32) * 0.14); // 3.2 - 4.9°C
+        const activeGain = state.powered ? (pwm / 100) * (1.5 + S / 100 * 0.9) : 0;
+        const totalDrop = Math.min(7.2, passiveDrop + activeGain);
+        const microT = +(T - totalDrop).toFixed(1);
+        const microRH = Math.max(38, Math.min(82, Math.round(S * 0.92 - pwm * 0.24 - 4)));
+        const heatAlert = state.powered && (microT >= 36.6 && microRH >= 66 || (T >= 43 && S >= 85));
+        return {
+          reflect, qRad, qEvap, pwm, powerW, microT, microRH,
+          drop: +totalDrop.toFixed(1),
+          heatAlert,
+          status: !state.powered
+            ? "断电失效安全：A区仍保留 " + passiveDrop.toFixed(1) + "°C 被动防晒降温"
+            : (heatAlert
+              ? "热负荷超限 20 min 模拟：腰侧马达三短震 + LED 预警！"
+              : (pwm === 0 ? "0 dB 静默省电休眠 · 纯辐射制冷运行中" : "SHT40 闭环抽湿中 · 预计续航 ≥8 小时")),
+          statusType: heatAlert ? "danger" : (!state.powered ? "warn" : "ok")
+        };
+      } else if (state.mode === "fan") {
+        // Traditional positive-pressure waist-fan jacket
+        const reflect = 28;
+        const qRad = 22;
+        const pwm = state.powered ? 100 : 0;
+        const hotBlowPenalty = T > 36 ? (T - 36) * 0.45 : -1.4;
+        const qEvap = Math.round(65 + S * 0.65);
+        const microT = +(T - 0.8 + hotBlowPenalty).toFixed(1);
+        const microRH = Math.min(92, Math.round(S * 0.88 + 4));
+        const drop = +(T - microT).toFixed(1);
+        return {
+          reflect, qRad, qEvap, pwm, powerW: state.powered ? 5.4 : 0, microT, microRH,
+          drop,
+          heatAlert: T >= 38,
+          status: T >= 38 ? "≥38°C 向内吹入热风 + 衣身鼓胀易勾挂脚手架（无热预警）" : "腰部正压鼓衣 · 消耗 5.4W 无辐射隔热",
+          statusType: T >= 38 ? "danger" : "warn"
+        };
+      } else {
+        // Traditional cotton hi-vis uniform
+        const reflect = 18;
+        const qRad = 15;
+        const qEvap = Math.max(25, Math.round(55 - S * 0.25));
+        const microT = +(T + 1.8 + (S > 70 ? 0.9 : 0)).toFixed(1);
+        const microRH = Math.min(96, Math.round(S + 14));
+        return {
+          reflect, qRad, qEvap, pwm: 0, powerW: 0, microT, microRH,
+          drop: +(T - microT).toFixed(1),
+          heatAlert: T >= 36,
+          status: "反光布闷汗滞留 · 湿度 >85% RH 汗液无法蒸发，极高热射病风险！",
+          statusType: "danger"
+        };
+      }
+    }
+
+    // Layer Y coordinates dynamically computed from explode slider (0..1)
+    function getLayerYs() {
+      const e = state.explode;
+      const gap = 0.52 + e * 1.15; // smooth breathing explosion
+      return {
+        layerA:  2.0 * gap,       // Zone A Radiative Twill + TiO2/BaSO4
+        layerDuct: 0.85 * gap,    // 3.5 mm 3D Honeycomb Negative-Pressure Duct
+        layerB: -0.35 * gap,      // Zone B Janus Gradient Mesh
+        layerC: -1.25 * gap,      // Zone C 28°C Bio-PCM Lattice
+        layerSkin: -2.15 * gap    // Human Skin (37°C Metabolic Source)
+      };
+    }
+
+    // =========================================================================
+    // 5. DRAWING HELPERS
+    // =========================================================================
+    const mLoc = {
+      aPos: gl.getAttribLocation(meshProg, "aPos"),
+      aNorm: gl.getAttribLocation(meshProg, "aNorm"),
+      uVP: gl.getUniformLocation(meshProg, "uVP"),
+      uModel: gl.getUniformLocation(meshProg, "uModel"),
+      uCamPos: gl.getUniformLocation(meshProg, "uCamPos"),
+      uColor: gl.getUniformLocation(meshProg, "uColor"),
+      uEmissive: gl.getUniformLocation(meshProg, "uEmissive"),
+      uShininess: gl.getUniformLocation(meshProg, "uShininess"),
+      uRimPower: gl.getUniformLocation(meshProg, "uRimPower"),
+      uRimColor: gl.getUniformLocation(meshProg, "uRimColor")
+    };
+
+    let boundMesh = null;
+    function drawMesh(mesh, model, color, emissive = [0,0,0], shininess = 32, rimColor = [0.22,0.74,0.97], rimPower = 2.6) {
+      if (boundMesh !== mesh) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, mesh.vb);
+        gl.vertexAttribPointer(mLoc.aPos, 3, gl.FLOAT, false, 0, 0);
+        gl.bindBuffer(gl.ARRAY_BUFFER, mesh.nb);
+        gl.vertexAttribPointer(mLoc.aNorm, 3, gl.FLOAT, false, 0, 0);
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, mesh.ib);
+        boundMesh = mesh;
+      }
+      gl.uniformMatrix4fv(mLoc.uModel, false, model);
+      gl.uniform4fv(mLoc.uColor, color);
+      gl.uniform3fv(mLoc.uEmissive, emissive);
+      gl.uniform1f(mLoc.uShininess, shininess);
+      gl.uniform3fv(mLoc.uRimColor, rimColor);
+      gl.uniform1f(mLoc.uRimPower, rimPower);
+      gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_SHORT, 0);
+    }
+
+    // =========================================================================
+    // 6. FLOATING 3D CALLOUTS
+    // =========================================================================
+    const labelOverlay = document.getElementById("labelOverlay");
+    const CALLOUT_DEFS = [
+      { id: "cA", layer: 0, pos: (Y) => [4.15, Y.layerA + 0.15, 0.2], tag: "LAYER 1 · ZONE A", title: "TiO₂/BaSO₄ 辐射制冷斜纹层", sub: "反射 ≥85–90% 太阳光 · 8–13 μm 辐射散热" },
+      { id: "cD", layer: 1, pos: (Y) => [4.15, Y.layerDuct, 0.3], tag: "LAYER 2 · TRIZ #13", title: "3.5 mm 抗压 3D 蜂窝负压风道", sub: "后领 4010/5010 抽湿 · 35–45 L/min" },
+      { id: "cB", layer: 2, pos: (Y) => [4.15, Y.layerB, 0.2], tag: "LAYER 3 · ZONE B", title: "Janus 梯度单向排汗网眼", sub: "内疏水外亲水 · 2.4 MJ/kg 蒸发吸热" },
+      { id: "cC", layer: 3, pos: (Y) => [-4.05, Y.layerC, 0.5], tag: "LAYER 4 · ZONE C", title: "28°C 植物基相变分子晶格", sub: "180 g 恒温吸热不结露 · 15 分钟冷水复原" },
+      { id: "cS", layer: 4, pos: (Y) => [-4.05, Y.layerDuct + 0.35, -1.6], tag: "TRIZ #15 · EHS", title: "SHT40 传感器 & 热射病预警", sub: "10s 闭环 PWM · 20 分钟三短震" },
+      { id: "cSkin", layer: -2, pos: (Y) => [4.15, Y.layerSkin, 0.1], tag: "HUMAN BODY", title: "人体皮肤表面（37°C 代谢热源）", sub: "高强度户外劳动持续产热与排汗" }
+    ];
+    const calloutEls = CALLOUT_DEFS.map(def => {
+      const el = document.createElement("div");
+      el.className = "callout-3d";
+      el.innerHTML = `<span class="c-tag">${def.tag}</span><span class="c-title">${def.title}</span><span class="c-sub">${def.sub}</span>`;
+      labelOverlay.appendChild(el);
+      return { def, el };
+    });
+
+    // =========================================================================
+    // 7. MAIN ANIMATION LOOP (60 FPS)
+    // =========================================================================
+    let lastTime = performance.now();
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.floor(window.innerWidth * dpr);
+      const h = Math.floor(window.innerHeight * dpr);
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+      gl.viewport(0, 0, canvas.width, canvas.height);
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    function stepParticles(dt, Y, phys, nowSec) {
+      const isAegis = state.mode === "aegis";
+      const isFan = state.mode === "fan";
+      const isCotton = state.mode === "cotton";
+      const fanSpeed = phys.pwm / 100;
+      const sweatRate = 0.4 + (state.sweatPct / 100) * 1.1;
+
+      let idx = 0;
+      for (let i = 0; i < TOTAL_PARTICLES; i++) {
+        const pt = particles[i];
+        let x = 0, y = 0, z = 0, r = 1, g = 1, b = 1, a = 0, sz = 0.2;
+
+        if (pt.kind === "solar") {
+          pt.x += pt.vx * dt;
+          pt.y += pt.vy * dt;
+          pt.z += pt.vz * dt;
+          const hitY = Y.layerA + 0.18;
+          if (!pt.reflected && pt.y <= hitY) {
+            const reflectProb = isAegis ? 0.88 : (isFan ? 0.25 : 0.16);
+            if ((pt.seed % 1.0) < reflectProb) {
+              // Mie-scattered back up to sky!
+              pt.reflected = true;
+              pt.vy = 2.6 + (pt.seed % 1.4);
+              pt.vx = Math.cos(pt.seed * 7.3) * 1.55;
+              pt.vz = Math.sin(pt.seed * 5.1) * 1.55;
+              pt.y = hitY + 0.04;
+            } else {
+              // Penetrates downward as absorbed heat
+              pt.vy = -1.6;
+            }
+          }
+          if (pt.y > 7.2 || pt.y < Y.layerSkin - 0.1 || Math.abs(pt.x) > 5.8) {
+            pt.x = (Math.random() - 0.5) * 6.8;
+            pt.y = 5.4 + Math.random() * 1.8;
+            pt.z = (Math.random() - 0.5) * 4.2;
+            pt.vx = 0; pt.vy = -2.3 - Math.random() * 1.1; pt.vz = 0;
+            pt.reflected = false;
+          }
+          x = pt.x; y = pt.y; z = pt.z;
+          if (pt.reflected) {
+            r = 1.0; g = 0.90; b = 0.42; a = 0.92; sz = 0.30;
+          } else if (pt.y < hitY) {
+            // Penetrated thermal load -> fiery orange-red
+            r = 1.0; g = 0.36; b = 0.24; a = 0.88; sz = 0.34;
+          } else {
+            r = 1.0; g = 0.72; b = 0.18; a = 0.88; sz = 0.28;
+          }
+        } else if (pt.kind === "ir") {
+          pt.y += pt.vy * dt;
+          if (pt.y > 6.8 || pt.y < Y.layerA) {
+            pt.x = (Math.random() - 0.5) * 6.5;
+            pt.y = Y.layerA + 0.15 + Math.random() * 0.4;
+            pt.z = (Math.random() - 0.5) * 4.0;
+          }
+          const wave = Math.sin(nowSec * 6.5 + pt.seed + pt.y * 2.4) * 0.14;
+          x = pt.x + wave; y = pt.y; z = pt.z;
+          r = 0.92; g = 0.46; b = 1.0;
+          a = isAegis ? 0.88 * Math.max(0.15, 1.0 - (pt.y - Y.layerA) / 5.2) : 0.14;
+          sz = isAegis ? 0.32 : 0.16;
+        } else if (pt.kind === "sweat") {
+          pt.t += dt * pt.speed * sweatRate * (isCotton ? 0.32 : 1.0);
+          if (pt.t > 1.0) pt.t -= 1.0;
+          const yStart = Y.layerSkin + 0.22;
+          const yEnd = isCotton ? (Y.layerSkin + 0.55) : (Y.layerB + 0.24);
+          x = pt.px;
+          y = yStart + (yEnd - yStart) * pt.t;
+          z = pt.pz;
+          if (isCotton) {
+            // Trapped stifling sweat pooling near skin
+            r = 0.95; g = 0.42; b = 0.36; a = 0.78; sz = 0.32;
+          } else {
+            // Clean one-way capillary pumping from deep blue -> bright cyan
+            r = 0.16 + pt.t * 0.25; g = 0.68 + pt.t * 0.26; b = 1.0; a = 0.92; sz = 0.26;
+          }
+        } else if (pt.kind === "vapor") {
+          if (isAegis) {
+            // Negative pressure extraction: flows horizontally along 3D honeycomb toward rear-collar blower at x = -3.75
+            const spd = (0.55 + fanSpeed * 2.65) * pt.speed;
+            if (!pt.exhausted) {
+              pt.x -= spd * dt;
+              pt.y = Y.layerDuct + Math.sin(nowSec * 3.5 + pt.seed + pt.x) * 0.16;
+              // Gently funnel toward blower Z=0 as x approaches -3.5
+              const pull = Math.max(0, (-1.8 - pt.x) / 2.2);
+              pt.z *= (1.0 - pull * dt * 1.4);
+              if (pt.x < -3.75) {
+                pt.exhausted = true;
+                pt.exT = 0;
+              }
+            } else {
+              // Ejected upward and outward from rear collar into ambient air
+              pt.exT += dt * (1.2 + fanSpeed * 1.4);
+              pt.x -= dt * (1.6 + fanSpeed * 1.6);
+              pt.y += dt * (1.8 + fanSpeed * 1.5);
+              pt.z += Math.sin(pt.seed * 4.0) * dt * 0.8;
+              if (pt.exT > 1.0) {
+                pt.exhausted = false;
+                pt.x = -2.2 + Math.random() * 5.6;
+                pt.z = (Math.random() - 0.5) * 4.1;
+                pt.y = Y.layerB + 0.25;
+              }
+            }
+            x = pt.x; y = pt.y; z = pt.z;
+            r = 0.16; g = 0.90; b = 0.80;
+            a = pt.exhausted ? Math.max(0, 0.85 * (1.0 - pt.exT)) : (0.45 + fanSpeed * 0.45);
+            sz = 0.26 + fanSpeed * 0.12;
+          } else if (isFan) {
+            // Legacy positive-pressure waist fan: blows scorching orange hot air INWARD (+X -> -X -> ballooning up)
+            pt.x += (1.8 + pt.speed) * dt;
+            pt.y = Y.layerDuct + Math.sin(pt.x * 1.5 + pt.seed) * 0.42;
+            if (pt.x > 3.8) {
+              pt.x = -3.6;
+              pt.z = (Math.random() - 0.5) * 3.8;
+            }
+            x = pt.x; y = pt.y; z = pt.z;
+            r = state.ambTemp >= 38 ? 1.0 : 0.45;
+            g = state.ambTemp >= 38 ? 0.42 : 0.8;
+            b = state.ambTemp >= 38 ? 0.22 : 0.95;
+            a = 0.82; sz = 0.34;
+          } else {
+            // Cotton: stagnant hot humid cloud trapped inside
+            pt.x += Math.sin(nowSec + pt.seed) * 0.15 * dt;
+            pt.y = Y.layerSkin + 0.45 + Math.sin(nowSec * 1.5 + pt.seed) * 0.18;
+            x = pt.x; y = pt.y; z = pt.z;
+            r = 0.96; g = 0.35; b = 0.35; a = 0.52; sz = 0.38;
+          }
+        } else if (pt.kind === "alert") {
+          const pulse = ((nowSec * 1.8 + pt.ring * 0.33) % 1.0);
+          const rad = 0.32 + pulse * 1.65;
+          x = -3.45 + Math.cos(pt.angle) * rad;
+          y = Y.layerDuct + 0.35 + Math.sin(nowSec * 8) * 0.03;
+          z = -1.65 + Math.sin(pt.angle) * rad;
+          r = 1.0; g = 0.24; b = 0.42;
+          a = phys.heatAlert ? (1.0 - pulse) * 0.95 : 0.0;
+          sz = 0.28;
+        }
+
+        pPosArr[idx * 3] = x;
+        pPosArr[idx * 3 + 1] = y;
+        pPosArr[idx * 3 + 2] = z;
+        pColArr[idx * 4] = r;
+        pColArr[idx * 4 + 1] = g;
+        pColArr[idx * 4 + 2] = b;
+        pColArr[idx * 4 + 3] = a;
+        pSizeArr[idx] = sz;
+        idx++;
+      }
+    }
+
+    function buildDynamicLines(Y, phys) {
+      const lp = [], lc = [];
+      function seg(x0,y0,z0, x1,y1,z1, r,g,b,a) {
+        lp.push(x0,y0,z0, x1,y1,z1);
+        lc.push(r,g,b,a, r,g,b,a);
+      }
+      // Subtle spatial floor grid below skin layer
+      const gy = Y.layerSkin - 1.15;
+      for (let i = -6; i <= 6; i++) {
+        seg(i, gy, -4, i, gy, 4, 0.22, 0.42, 0.65, 0.16);
+      }
+      for (let j = -4; j <= 4; j++) {
+        seg(-6, gy, j, 6, gy, j, 0.22, 0.42, 0.65, 0.16);
+      }
+      // Molecular bonds between Bio-PCM lattice nodes (Zone C)
+      if (state.mode === "aegis") {
+        const meltFrac = Math.min(1, Math.max(0, (state.ambTemp - 30) / 14));
+        const br = 0.15 + meltFrac * 0.25, bg = 0.82, bb = 0.95 - meltFrac * 0.25;
+        for (let i = 0; i < pcmNodes.length; i++) {
+          for (let j = i + 1; j < pcmNodes.length; j++) {
+            const dx = pcmNodes[i].bx - pcmNodes[j].bx;
+            const dz = pcmNodes[i].bz - pcmNodes[j].bz;
+            if (Math.hypot(dx, dz) < 0.46) {
+              seg(pcmNodes[i].bx, Y.layerC, pcmNodes[i].bz, pcmNodes[j].bx, Y.layerC, pcmNodes[j].bz, br, bg, bb, 0.55);
+            }
+          }
+        }
+      }
+      // Vertical thermal alignment guide ticks at corners
+      for (const [cx, cz] of [[-3.75, -2.35], [3.75, -2.35], [-3.75, 2.35], [3.75, 2.35]]) {
+        seg(cx, Y.layerSkin, cz, cx, Y.layerA, cz, 0.35, 0.65, 0.95, 0.22);
+      }
+      return { lp: new Float32Array(lp), lc: new Float32Array(lc), count: lp.length / 3 };
+    }
+
+    function updateTelemetryUI(phys) {
+      document.getElementById("kpiMicroTemp").textContent = phys.microT.toFixed(1) + "°C";
+      document.getElementById("kpiMicroTemp").style.color = phys.microT >= 38 ? "#FB7185" : (phys.microT >= 36 ? "#FBBF24" : "#38BDF8");
+      document.getElementById("kpiDrop").textContent = phys.drop >= 0
+        ? `较 ${state.ambTemp.toFixed(0)}°C 环境降 ${phys.drop.toFixed(1)}°C`
+        : `比环境更闷热 +${Math.abs(phys.drop).toFixed(1)}°C`;
+      document.getElementById("kpiRhPwm").textContent = phys.microRH + "%";
+      document.getElementById("kpiRhPwm").style.color = phys.microRH >= 80 ? "#FB7185" : "#34D399";
+      document.getElementById("kpiFanState").textContent = state.mode === "aegis"
+        ? (phys.pwm > 0 ? `负压抽风 ${phys.pwm}% · ${phys.powerW}W` : (state.powered ? "0 dB 休眠省电" : "已断电（纯被动）"))
+        : (state.mode === "fan" ? `腰部正压吹风 ${phys.pwm}% · ${phys.powerW}W` : "无主动通风 · 闷汗滞留");
+
+      document.getElementById("valReflect").textContent = phys.reflect + "%";
+      document.getElementById("barReflect").style.width = phys.reflect + "%";
+      document.getElementById("valRad").textContent = phys.qRad + " W/m²";
+      document.getElementById("barRad").style.width = Math.min(100, phys.qRad / 1.1) + "%";
+      document.getElementById("valEvap").textContent = phys.qEvap + " W/m²";
+      document.getElementById("barEvap").style.width = Math.min(100, phys.qEvap / 3.0) + "%";
+
+      const banner = document.getElementById("alertBanner");
+      banner.className = "alert-banner " + (phys.statusType === "danger" ? "alert-danger" : (phys.statusType === "warn" ? "alert-warn" : "alert-ok"));
+      document.getElementById("alertText").textContent = phys.status;
+
+      const modeTag = document.getElementById("modeTag");
+      modeTag.textContent = state.mode === "aegis" ? "HELIQORA" : (state.mode === "fan" ? "LEGACY FAN" : "COTTON HI-VIS");
+      modeTag.style.color = state.mode === "aegis" ? "#34D399" : (state.mode === "fan" ? "#FBBF24" : "#FB7185");
+    }
+
+    function render(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      const nowSec = now * 0.001;
+
+      // Auto-tour progression
+      if (state.autoTour) {
+        state.autoTimer += dt;
+        state.targetCam.yaw += dt * 0.22;
+        if (state.autoTimer > 8.5) {
+          state.autoTimer = 0;
+          setStep((state.step + 1) % STEPS.length, true);
+        }
+      }
+
+      // Smooth camera & explode interpolation
+      const lerp = Math.min(1, dt * 5.2);
+      state.cam.yaw += (state.targetCam.yaw - state.cam.yaw) * lerp;
+      state.cam.pitch += (state.targetCam.pitch - state.cam.pitch) * lerp;
+      state.cam.dist += (state.targetCam.dist - state.cam.dist) * lerp;
+      state.cam.targetY += (state.targetCam.targetY - state.cam.targetY) * lerp;
+      state.explode += (state.targetExplode - state.explode) * lerp;
+
+      const phys = computePhysics();
+      updateTelemetryUI(phys);
+      const Y = getLayerYs();
+      state.fanAngle += dt * (phys.pwm > 0 ? (4.0 + phys.pwm * 0.18) : 0);
+
+      // Compute camera matrices
+      const eye = [
+        Math.sin(state.cam.yaw) * Math.cos(state.cam.pitch) * state.cam.dist,
+        state.cam.targetY + Math.sin(state.cam.pitch) * state.cam.dist,
+        Math.cos(state.cam.yaw) * Math.cos(state.cam.pitch) * state.cam.dist
+      ];
+      const aspect = canvas.width / Math.max(1, canvas.height);
+      const proj = mat4Perspective(40 * Math.PI / 180, aspect, 0.2, 120);
+      const view = mat4LookAt(eye, [0, state.cam.targetY, 0], [0, 1, 0]);
+      const vp = mat4Mul(proj, view);
+
+      gl.clearColor(0.02, 0.035, 0.08, 0.0);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.enable(gl.DEPTH_TEST);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+
+      // 1) Draw reference lines & PCM molecular bonds
+      const lines = buildDynamicLines(Y, phys);
+      gl.useProgram(lineProg);
+      gl.uniformMatrix4fv(gl.getUniformLocation(lineProg, "uVP"), false, vp);
+      const lPosLoc = gl.getAttribLocation(lineProg, "aPos");
+      const lColLoc = gl.getAttribLocation(lineProg, "aColor");
+      gl.enableVertexAttribArray(lPosLoc);
+      gl.enableVertexAttribArray(lColLoc);
+      gl.bindBuffer(gl.ARRAY_BUFFER, linePosBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, lines.lp, gl.DYNAMIC_DRAW);
+      gl.vertexAttribPointer(lPosLoc, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, lineColBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, lines.lc, gl.DYNAMIC_DRAW);
+      gl.vertexAttribPointer(lColLoc, 4, gl.FLOAT, false, 0, 0);
+      gl.drawArrays(gl.LINES, 0, lines.count);
+      gl.disableVertexAttribArray(lPosLoc);
+      gl.disableVertexAttribArray(lColLoc);
+
+      // 2) Draw 3D Solid & Translucent Molecular Layers
+      gl.useProgram(meshProg);
+      gl.uniformMatrix4fv(mLoc.uVP, false, vp);
+      gl.uniform3fv(mLoc.uCamPos, eye);
+      gl.enableVertexAttribArray(mLoc.aPos);
+      gl.enableVertexAttribArray(mLoc.aNorm);
+      boundMesh = null;
+
+      const focus = STEPS[state.step].focusLayer;
+      const dim = (layerIdx) => (focus === -1 || focus === layerIdx) ? 1.0 : 0.36;
+      const isAegis = state.mode === "aegis";
+      const isFan = state.mode === "fan";
+
+      // --- Layer 5 (Bottom): Human Skin Surface (37°C Metabolic Heat Source) ---
+      const skinGlow = phys.microT >= 38 ? [0.35, 0.05, 0.04] : [0.14, 0.05, 0.04];
+      drawMesh(boxMesh, mat4TRS(0, Y.layerSkin, 0, 0,0,0, 7.6, 0.28, 4.8), [0.76, 0.44, 0.36, 0.96], skinGlow, 18, [1.0, 0.45, 0.35], 2.4);
+
+      // --- Layer 4: Zone C 28°C Bio-PCM Molecular Crystal Lattice (Only in HELIQORA) ---
+      if (isAegis) {
+        const aC = dim(3);
+        const melt = Math.min(1, Math.max(0, (state.ambTemp - 30) / 14));
+        // Thin translucent pouch carrier
+        drawMesh(boxMesh, mat4TRS(-1.6, Y.layerC, 0, 0,0,0, 3.1, 0.14, 2.25), [0.08, 0.42, 0.56, 0.32 * aC], [0.02, 0.12, 0.18], 40, [0.22, 0.92, 0.96], 2.2);
+        // Vibrating PCM molecular nodes
+        for (const nd of pcmNodes) {
+          const vib = (0.015 + melt * 0.065) * Math.sin(nowSec * (4.0 + melt * 6.0) + nd.phase);
+          const col = [0.18 + melt * 0.18, 0.78 + melt * 0.12, 0.96 - melt * 0.25, 0.92 * aC];
+          drawMesh(sphereMesh, mat4TRS(nd.bx + vib, Y.layerC + vib * 0.7, nd.bz, 0,0,0, 0.19, 0.19, 0.19), col, [0.04, 0.22, 0.28], 64, [0.55, 0.96, 1.0], 2.0);
+        }
+      }
+
+      // --- Layer 3: Zone B Janus Gradient Wicking Mesh (Hydrophobic bottom / Hydrophilic top) ---
+      if (isAegis) {
+        const aB = dim(2);
+        // Bottom hydrophobic polypropylene weave (deep slate-blue)
+        drawMesh(boxMesh, mat4TRS(0, Y.layerB - 0.08, 0, 0,0,0, 7.4, 0.10, 4.6), [0.12, 0.28, 0.48, 0.72 * aB], [0.02,0.06,0.12], 24, [0.22,0.68,0.98], 2.5);
+        // Top hydrophilic wicking surface (bright ocean cyan)
+        drawMesh(boxMesh, mat4TRS(0, Y.layerB + 0.06, 0, 0,0,0, 7.4, 0.09, 4.6), [0.10, 0.62, 0.76, 0.66 * aB], [0.02,0.14,0.18], 38, [0.35,0.95,0.92], 2.2);
+        // Conical capillary pore rings
+        for (const p of capillaryPores) {
+          drawMesh(cylMesh, mat4TRS(p.x, Y.layerB, p.z, 0,0,0, 0.16, 0.24, 0.16), [0.32, 0.86, 0.98, 0.78 * aB], [0.04,0.16,0.22], 45, [0.5,0.95,1.0], 2.0);
+        }
+      }
+
+      // --- Layer 2: 3.5 mm Crush-Resistant 3D Honeycomb Spacer + Rear-Collar Micro-Blower ---
+      if (isAegis) {
+        const aD = dim(1);
+        drawMesh(honeycombMesh, mat4TRS(0, Y.layerDuct, 0, 0,0,0, 1, 1, 1), [0.22, 0.56, 0.74, 0.76 * aD], [0.02, 0.08, 0.12], 42, [0.35, 0.85, 1.0], 2.4);
+
+        // Rear-Collar Dual 4010/5010 Centrifugal Micro-Blower Shroud (left edge x = -3.9)
+        const aF = Math.max(aD, dim(4));
+        drawMesh(boxMesh, mat4TRS(-4.05, Y.layerDuct + 0.05, 0, 0,0,0, 0.88, 0.72, 2.35), [0.16, 0.22, 0.30, 0.94 * aF], [0.03,0.05,0.08], 50, [0.38,0.75,0.98], 2.5);
+        // Spinning dual blower impellers inside shroud
+        for (const fz of [-0.55, 0.55]) {
+          drawMesh(cylMesh, mat4TRS(-4.05, Y.layerDuct + 0.08, fz, 0, state.fanAngle, 0, 0.78, 0.22, 0.78), [0.08, 0.72, 0.88, 0.92 * aF], [0.02, 0.18, 0.24], 70, [0.4, 0.95, 1.0], 2.0);
+          for (let b = 0; b < 4; b++) {
+            drawMesh(boxMesh, mat4TRS(-4.05, Y.layerDuct + 0.22, fz, 0, state.fanAngle + b * Math.PI / 4, 0, 0.68, 0.08, 0.10), [0.75, 0.94, 1.0, 0.95 * aF], [0.08, 0.22, 0.28], 80);
+          }
+        }
+
+        // SHT40 Sensor & MCU Closed-Loop Node (TRIZ #15)
+        const aS = dim(4);
+        const sEm = phys.heatAlert ? [0.65, 0.08, 0.16] : [0.04, 0.28, 0.22];
+        const sCol = phys.heatAlert ? [0.98, 0.28, 0.42, 0.98 * aS] : [0.12, 0.78, 0.58, 0.95 * aS];
+        drawMesh(boxMesh, mat4TRS(-3.45, Y.layerDuct + 0.35, -1.65, 0,0,0, 0.62, 0.20, 0.62), [0.06, 0.24, 0.18, 0.96 * aS], [0.01,0.06,0.04], 40);
+        drawMesh(boxMesh, mat4TRS(-3.45, Y.layerDuct + 0.48, -1.65, 0,0,0, 0.28, 0.12, 0.28), sCol, sEm, 80, [0.4, 1.0, 0.8], 2.0);
+      } else if (isFan) {
+        // Legacy waist fan: bulky cylinder on left edge blowing hot air + ballooned air cavity
+        drawMesh(cylMesh, mat4TRS(-4.1, Y.layerDuct, 0, 0, 0, Math.PI / 2, 1.35, 0.55, 1.35), [0.35, 0.38, 0.44, 0.95], [0.05,0.04,0.04], 45);
+        drawMesh(boxMesh, mat4TRS(0, Y.layerDuct + 0.25, 0, 0,0,0, 7.6, 1.05, 4.9), [0.95, 0.45, 0.22, 0.16], [0.12, 0.04, 0.02], 12, [1.0, 0.5, 0.2], 2.0);
+      }
+
+      // --- Layer 1 (Top): Zone A Radiative-Cooling Twill + TiO2/BaSO4 Nanoparticles ---
+      const aA = dim(0);
+      if (isAegis) {
+        // Silver-white high-reflectance twill woven ribbons
+        drawMesh(boxMesh, mat4TRS(0, Y.layerA, 0, 0,0,0, 7.5, 0.14, 4.7), [0.84, 0.89, 0.95, 0.76 * aA], [0.08, 0.10, 0.14], 68, [0.75, 0.92, 1.0], 2.2);
+        // Segmented perforated hi-vis strips (never sealing back vent)
+        for (const sx of [-2.4, -0.8, 0.8, 2.4]) {
+          drawMesh(boxMesh, mat4TRS(sx, Y.layerA + 0.09, 1.95, 0,0,0, 1.15, 0.04, 0.32), [0.78, 0.96, 0.22, 0.92 * aA], [0.18, 0.26, 0.04], 50, [0.9, 1.0, 0.4], 1.8);
+          drawMesh(boxMesh, mat4TRS(sx, Y.layerA + 0.09, -1.95, 0,0,0, 1.15, 0.04, 0.32), [0.78, 0.96, 0.22, 0.92 * aA], [0.18, 0.26, 0.04], 50, [0.9, 1.0, 0.4], 1.8);
+        }
+        // TiO2 & BaSO4 Mie-scattering molecular nanoparticles embedded on outer surface
+        for (const np of nanoParticles) {
+          const col = np.isBa ? [0.95, 0.98, 1.0, 0.94 * aA] : [0.70, 0.88, 1.0, 0.92 * aA];
+          const em = np.isBa ? [0.14, 0.16, 0.20] : [0.08, 0.16, 0.24];
+          drawMesh(sphereMesh, mat4TRS(np.x, Y.layerA + 0.12, np.z, 0,0,0, np.r, np.r, np.r), col, em, 90, [0.9, 0.96, 1.0], 1.8);
+        }
+      } else {
+        // Legacy dark heavy cotton / non-radiative polyester layer (absorbs solar heat)
+        const cCol = isFan ? [0.28, 0.34, 0.44, 0.84] : [0.88, 0.42, 0.10, 0.86];
+        drawMesh(boxMesh, mat4TRS(0, Y.layerA, 0, 0,0,0, 7.5, 0.22, 4.7), cCol, [0.18, 0.06, 0.02], 14, [1.0, 0.55, 0.25], 2.4);
+      }
+
+      // 3) Draw Additive Glowing Particles (Solar Photons, 8-13um IR, Sweat, Vapor, Alert)
+      gl.disableVertexAttribArray(mLoc.aPos);
+      gl.disableVertexAttribArray(mLoc.aNorm);
+      stepParticles(dt, Y, phys, nowSec);
+      gl.depthMask(false);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+      gl.useProgram(particleProg);
+      gl.uniformMatrix4fv(gl.getUniformLocation(particleProg, "uVP"), false, vp);
+      gl.uniform1f(gl.getUniformLocation(particleProg, "uPixelRatio"), Math.min(window.devicePixelRatio || 1, 2));
+
+      const pPosLoc = gl.getAttribLocation(particleProg, "aPos");
+      const pColLoc = gl.getAttribLocation(particleProg, "aColor");
+      const pSizeLoc = gl.getAttribLocation(particleProg, "aSize");
+      gl.enableVertexAttribArray(pPosLoc);
+      gl.enableVertexAttribArray(pColLoc);
+      gl.enableVertexAttribArray(pSizeLoc);
+
+      gl.bindBuffer(gl.ARRAY_BUFFER, pPosBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, pPosArr, gl.DYNAMIC_DRAW);
+      gl.vertexAttribPointer(pPosLoc, 3, gl.FLOAT, false, 0, 0);
+
+      gl.bindBuffer(gl.ARRAY_BUFFER, pColBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, pColArr, gl.DYNAMIC_DRAW);
+      gl.vertexAttribPointer(pColLoc, 4, gl.FLOAT, false, 0, 0);
+
+      gl.bindBuffer(gl.ARRAY_BUFFER, pSizeBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, pSizeArr, gl.DYNAMIC_DRAW);
+      gl.vertexAttribPointer(pSizeLoc, 1, gl.FLOAT, false, 0, 0);
+
+      gl.drawArrays(gl.POINTS, 0, TOTAL_PARTICLES);
+      gl.disableVertexAttribArray(pPosLoc);
+      gl.disableVertexAttribArray(pColLoc);
+      gl.disableVertexAttribArray(pSizeLoc);
+      gl.depthMask(true);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+
+      // 4) Update 3D-Projected Callout Labels
+      const cw = window.innerWidth, ch = window.innerHeight;
+      for (const item of calloutEls) {
+        const show = state.showLabels && (isAegis || item.def.layer === 0 || item.def.layer === -2);
+        if (!show) {
+          item.el.style.display = "none";
+          continue;
+        }
+        const [px, py, pz] = item.def.pos(Y);
+        const scr = project3D(vp, px, py, pz, cw, ch);
+        if (!scr || scr.x < 180 || scr.x > cw - 180 || scr.y < 75 || scr.y > ch - 85) {
+          item.el.style.display = "none";
+        } else {
+          item.el.style.display = "block";
+          item.el.style.left = scr.x + "px";
+          item.el.style.top = scr.y + "px";
+          const isHL = focus === item.def.layer;
+          item.el.classList.toggle("highlight", isHL);
+          item.el.style.opacity = (focus === -1 || isHL || item.def.layer === -2) ? "1" : "0.45";
+        }
+      }
+
+      requestAnimationFrame(render);
+    }
+
+    // =========================================================================
+    // 8. UI BINDINGS & INTERACTION
+    // =========================================================================
+    function setStep(idx, keepTour = false) {
+      state.step = idx;
+      if (!keepTour) {
+        state.autoTour = false;
+        const btn = document.getElementById("autoTourBtn");
+        btn.classList.remove("playing");
+        btn.textContent = "▶ 自动分步演示";
+      }
+      const s = STEPS[idx];
+      document.getElementById("storyBadge").textContent = s.badge;
+      document.getElementById("storyTitle").textContent = s.title;
+      document.getElementById("storyDesc").textContent = s.desc;
+      document.getElementById("storyFormula").textContent = s.formula;
+      document.getElementById("storyBullets").innerHTML = s.bullets.map(b => `<li class="${b.cls}">${b.html}</li>`).join("");
+
+      state.targetCam = { ...s.cam };
+      state.targetExplode = s.explode / 100;
+      document.getElementById("explodeSlider").value = s.explode;
+      document.getElementById("valExplode").textContent = s.explode + "%";
+
+      document.querySelectorAll(".step-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.step) === idx));
+    }
+
+    document.querySelectorAll(".step-btn").forEach(btn => {
+      btn.addEventListener("click", () => setStep(Number(btn.dataset.step)));
+    });
+
+    document.querySelectorAll(".pill-btn[data-mode]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.mode = btn.dataset.mode;
+        document.querySelectorAll(".pill-btn[data-mode]").forEach(b => b.classList.toggle("active", b === btn));
+      });
+    });
+
+    document.getElementById("autoTourBtn").addEventListener("click", function () {
+      state.autoTour = !state.autoTour;
+      state.autoTimer = 0;
+      this.classList.toggle("playing", state.autoTour);
+      this.textContent = state.autoTour ? "⏸ 暂停自动演示" : "▶ 自动分步演示";
+    });
+
+    document.getElementById("toggleLabelsBtn").addEventListener("click", function () {
+      state.showLabels = !state.showLabels;
+      this.textContent = state.showLabels ? "隐藏 3D 标注" : "显示 3D 标注";
+    });
+
+    document.getElementById("zenBtn").addEventListener("click", function () {
+      document.body.classList.toggle("zen-mode");
+      this.textContent = document.body.classList.contains("zen-mode") ? "退出纯净视角" : "纯净录屏视角";
+    });
+
+    document.getElementById("explodeSlider").addEventListener("input", e => {
+      state.targetExplode = Number(e.target.value) / 100;
+      document.getElementById("valExplode").textContent = e.target.value + "%";
+    });
+
+    document.getElementById("ambSlider").addEventListener("input", e => {
+      state.ambTemp = Number(e.target.value);
+      document.getElementById("valAmb").textContent = state.ambTemp.toFixed(state.ambTemp % 1 ? 1 : 0) + "°C";
+    });
+
+    document.getElementById("sweatSlider").addEventListener("input", e => {
+      state.sweatPct = Number(e.target.value);
+      document.getElementById("valSweat").textContent = state.sweatPct + "%";
+    });
+
+    document.getElementById("powerToggleBtn").addEventListener("click", function () {
+      state.powered = !state.powered;
+      this.classList.toggle("off", !state.powered);
+      this.textContent = state.powered ? "通电主动模式" : "断电（Fail-Safe）";
+    });
+
+    document.getElementById("resetCamBtn").addEventListener("click", () => {
+      state.targetCam = { ...STEPS[state.step].cam };
+    });
+
+    // Orbit Drag & Wheel Zoom
+    canvas.addEventListener("mousedown", e => {
+      state.dragging = true;
+      state.lastX = e.clientX;
+      state.lastY = e.clientY;
+    });
+    window.addEventListener("mouseup", () => { state.dragging = false; });
+    window.addEventListener("mousemove", e => {
+      if (!state.dragging) return;
+      const dx = e.clientX - state.lastX, dy = e.clientY - state.lastY;
+      state.lastX = e.clientX; state.lastY = e.clientY;
+      state.targetCam.yaw -= dx * 0.007;
+      state.targetCam.pitch = Math.max(-0.55, Math.min(1.25, state.targetCam.pitch + dy * 0.006));
+    });
+    canvas.addEventListener("wheel", e => {
+      e.preventDefault();
+      state.targetCam.dist = Math.max(6.2, Math.min(24.0, state.targetCam.dist + e.deltaY * 0.012));
+    }, { passive: false });
+
+    // Touch orbit support
+    canvas.addEventListener("touchstart", e => {
+      if (e.touches.length === 1) {
+        state.dragging = true;
+        state.lastX = e.touches[0].clientX;
+        state.lastY = e.touches[0].clientY;
+      }
+    }, { passive: true });
+    canvas.addEventListener("touchend", () => { state.dragging = false; });
+    canvas.addEventListener("touchmove", e => {
+      if (!state.dragging || e.touches.length !== 1) return;
+      const dx = e.touches[0].clientX - state.lastX, dy = e.touches[0].clientY - state.lastY;
+      state.lastX = e.touches[0].clientX; state.lastY = e.touches[0].clientY;
+      state.targetCam.yaw -= dx * 0.008;
+      state.targetCam.pitch = Math.max(-0.55, Math.min(1.25, state.targetCam.pitch + dy * 0.007));
+    }, { passive: true });
+
+    // Init
+    setStep(0);
+    requestAnimationFrame(render);
+  })();
+  </script>
+</body>
+</html>

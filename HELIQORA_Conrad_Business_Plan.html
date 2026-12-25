@@ -1,0 +1,1428 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HELIQORA· Conrad Challenge 冠军级商业计划书 / Innovation Brief</title>
+  <style>
+    :root {
+      --bg: #F6F8FB;
+      --paper: #FFFFFF;
+      --ink: #0F172A;
+      --ink2: #334155;
+      --mute: #64748B;
+      --line: #E2E8F0;
+      --cobalt: #0B63CE;
+      --cobalt-soft: #EFF6FF;
+      --slate-blue: #3B6E8C;
+      --emerald: #059669;
+      --emerald-soft: #ECFDF5;
+      --amber: #B45309;
+      --amber-soft: #FFFBEB;
+      --ff-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Inter", "Segoe UI", sans-serif;
+      --ff-mono: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--ff-sans);
+      line-height: 1.68;
+      -webkit-font-smoothing: antialiased;
+    }
+    /* Sticky Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(10px);
+      color: #fff;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .topbar-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, #0B63CE, #38BDF8);
+      display: grid; place-items: center; font-weight: 800; font-size: 16px;
+      letter-spacing: -0.5px; color: #fff;
+    }
+    .brand h1 { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -0.01em; }
+    .brand .sub { font-size: 12px; color: #94A3B8; margin-top: 1px; }
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .mode-group {
+      display: inline-flex; background: rgba(255,255,255,0.08);
+      border-radius: 10px; padding: 3px; border: 1px solid rgba(255,255,255,0.12);
+    }
+    .mode-btn {
+      border: 0; background: transparent; color: #CBD5E1;
+      padding: 6px 12px; border-radius: 7px; font-size: 12px; font-weight: 600;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .mode-btn.active { background: #2563EB; color: #fff; }
+    .view-switch {
+      display: inline-flex; background: rgba(56, 189, 248, 0.12);
+      border-radius: 10px; padding: 3px; border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .view-tab {
+      border: 0; background: transparent; color: #E2E8F0;
+      padding: 6px 13px; border-radius: 7px; font-size: 12.5px; font-weight: 700;
+      cursor: pointer; transition: all 0.15s; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .view-tab.active { background: #F8FAFC; color: #0F172A; box-shadow: 0 1px 4px rgba(0,0,0,0.2); }
+    .view-tab .tab-pill {
+      font-family: var(--ff-mono); font-size: 10.5px; padding: 1px 6px; border-radius: 999px;
+      background: rgba(15,23,42,0.14); color: inherit;
+    }
+    .view-tab.active .tab-pill { background: #DBEAFE; color: #1D4ED8; }
+    .app-view.hidden { display: none !important; }
+    /* Video Studio Styles */
+    .v-hero-bar {
+      background: linear-gradient(135deg, #0F172A 0%, #1E293B 55%, #172554 100%);
+      color: #fff; padding: 34px 24px 30px; border-bottom: 1px solid #1E293B;
+    }
+    .v-meter-box {
+      background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 16px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .v-meter-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .v-time-big { font-family: var(--ff-mono); font-size: 26px; font-weight: 800; color: #34D399; }
+    .v-time-big.warn { color: #FBBF24; }
+    .v-time-big.over { color: #FB7185; }
+    .v-progress { width: 100%; height: 8px; background: rgba(255,255,255,0.14); border-radius: 999px; overflow: hidden; }
+    .v-progress-fill { height: 100%; background: #34D399; border-radius: 999px; transition: width 0.2s; }
+    .v-wpm-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 12px; color: #CBD5E1; }
+    .v-wpm-select {
+      background: #0F172A; color: #fff; border: 1px solid rgba(255,255,255,0.28);
+      border-radius: 8px; padding: 4px 10px; font-family: var(--ff-mono); font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .v-actions-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
+    .v-standards-card {
+      background: #0F172A; color: #E2E8F0; border-radius: 16px; padding: 15px 16px;
+      font-size: 12px; line-height: 1.6;
+    }
+    .v-standards-card h4 { margin: 0 0 8px; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; color: #7DD3FC; }
+    .v-standards-card ol { margin: 0; padding-left: 16px; }
+    .v-standards-card li { margin-bottom: 5px; }
+    .v-standards-card code { background: rgba(255,255,255,0.12); color: #FDE68A; padding: 1px 5px; border-radius: 4px; font-size: 11px; }
+    .v-roster-card {
+      background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 14px;
+      font-size: 12px;
+    }
+    .v-roster-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 4px; border-bottom: 1px dashed var(--line); gap: 8px; }
+    .v-roster-row:last-child { border-bottom: none; }
+    .v-code { background: #1D4ED8; color: #fff; }
+    .pill-speaker { background: #EDE9FE; color: #5B21B6; border: 1px solid #DDD6FE; font-family: var(--ff-sans); }
+    .v-plan-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 14px; margin-bottom: 16px; }
+    .v-plan-box {
+      background: #F8FAFC; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px;
+    }
+    .v-plan-overlay { background: #EFF6FF; border-color: #BFDBFE; }
+    .v-plan-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--mute); margin-bottom: 8px; }
+    .v-plan-overlay .v-plan-label { color: #1D4ED8; }
+    .v-list { margin: 0; padding-left: 17px; font-size: 12.8px; color: var(--ink2); }
+    .v-list li { margin-bottom: 5px; }
+    .v-list li:last-child { margin-bottom: 0; }
+    .v-list code {
+      font-family: var(--ff-mono); font-size: 11.8px; background: rgba(255,255,255,0.85);
+      border: 1px solid #BFDBFE; color: #1E3A8A; padding: 1px 6px; border-radius: 5px;
+    }
+    .v-assets-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px;
+      margin-bottom: 16px;
+    }
+    .v-asset-fig {
+      margin: 0; background: #F8FAFC; border: 1px solid var(--line); border-radius: 12px;
+      overflow: hidden; padding: 8px;
+    }
+    .v-asset-fig img {
+      width: 100%; max-height: 220px; object-fit: contain; display: block;
+      background: #fff; border-radius: 8px; border: 1px solid #E2E8F0;
+    }
+    .v-asset-fig figcaption {
+      font-size: 11.5px; color: var(--mute); font-weight: 600; margin-top: 6px; text-align: center;
+    }
+    .v-script-grid { padding-top: 14px; border-top: 1px solid var(--line); }
+    .v-overview-row { cursor: pointer; transition: background 0.12s; }
+    .v-overview-row:hover td { background: #EFF6FF; }
+    .mono-sub { font-family: var(--ff-mono); font-size: 11.5px; color: #1D4ED8; font-weight: 700; margin-top: 2px; }
+    .mute-sub { font-size: 11.5px; color: var(--mute); font-weight: 500; }
+    .speaker-pill {
+      display: inline-block; background: #EDE9FE; color: #5B21B6; font-weight: 700;
+      font-size: 11.5px; padding: 2px 8px; border-radius: 999px; white-space: nowrap;
+    }
+    .action-btn {
+      border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.08);
+      color: #fff; padding: 7px 13px; border-radius: 8px; font-size: 12px;
+      font-weight: 600; cursor: pointer; transition: all 0.15s;
+    }
+    .action-btn:hover { background: rgba(255,255,255,0.16); }
+    .action-btn.primary { background: #10B981; border-color: #10B981; color: #052E16; }
+    .action-btn.primary:hover { background: #34D399; }
+
+    /* Hero Banner */
+    .hero {
+      background: linear-gradient(135deg, #0F172A 0%, #1E293B 55%, #0C4A6E 100%);
+      color: #fff;
+      padding: 40px 24px 36px;
+      border-bottom: 1px solid #1E293B;
+    }
+    .hero-inner {
+      max-width: 1360px; margin: 0 auto;
+      display: grid; grid-template-columns: 1.55fr 1fr; gap: 28px; align-items: center;
+    }
+    .hero-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .h-badge {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
+      padding: 4px 10px; border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16); color: #7DD3FC; border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .h-badge.gold { background: rgba(251, 191, 36, 0.18); color: #FDE68A; border-color: rgba(251, 191, 36, 0.4); }
+    .hero h2 { margin: 0 0 10px; font-size: clamp(24px, 3vw, 34px); line-height: 1.22; font-weight: 800; }
+    .hero p { margin: 0; color: #CBD5E1; font-size: 14.5px; max-width: 720px; }
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;
+    }
+    .kpi-box {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 14px; padding: 14px 16px;
+    }
+    .kpi-label { font-size: 11px; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.05em; }
+    .kpi-val { font-size: 24px; font-weight: 800; margin-top: 2px; font-family: var(--ff-mono); color: #fff; }
+    .kpi-val.green { color: #34D399; }
+    .kpi-val.sky { color: #38BDF8; }
+    .kpi-sub { font-size: 11.5px; color: #CBD5E1; margin-top: 2px; }
+
+    /* Layout */
+    .shell {
+      max-width: 1360px; margin: 24px auto 72px; padding: 0 24px;
+      display: grid; grid-template-columns: 260px 1fr; gap: 24px; align-items: start;
+    }
+    .sidebar {
+      position: sticky; top: 76px; display: flex; flex-direction: column; gap: 16px;
+    }
+    .side-panel {
+      background: var(--paper); border: 1px solid var(--line); border-radius: 16px;
+      padding: 14px; box-shadow: 0 1px 3px rgba(15,23,42,0.04);
+    }
+    .side-title {
+      font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--mute); padding: 0 6px 10px; border-bottom: 1px solid var(--line); margin-bottom: 8px;
+      display: flex; justify-content: space-between;
+    }
+    .nav-link {
+      display: flex; align-items: center; gap: 8px; padding: 7px 8px; border-radius: 9px;
+      text-decoration: none; color: var(--ink2); font-size: 12.5px; font-weight: 500;
+      transition: background 0.15s;
+    }
+    .nav-link:hover { background: var(--cobalt-soft); color: var(--cobalt); }
+    .nav-code {
+      font-family: var(--ff-mono); font-size: 11px; font-weight: 700;
+      background: #F1F5F9; color: var(--ink); padding: 2px 6px; border-radius: 5px;
+    }
+    .nav-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .nav-wc { font-family: var(--ff-mono); font-size: 11px; color: var(--emerald); font-weight: 600; }
+
+    .todo-box {
+      background: var(--amber-soft); border: 1px solid #FDE68A; border-radius: 14px; padding: 14px;
+      font-size: 12px; color: #78350F;
+    }
+    .todo-box strong { display: block; font-size: 12.5px; margin-bottom: 6px; color: #92400E; }
+    .todo-box ul { margin: 0; padding-left: 16px; }
+    .todo-box li { margin-bottom: 4px; }
+
+    /* Main Content */
+    .content { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+
+    /* Consistency Locks */
+    .locks-panel {
+      background: var(--paper); border: 1px solid var(--line); border-radius: 16px;
+      padding: 20px; box-shadow: 0 1px 3px rgba(15,23,42,0.04);
+    }
+    .locks-panel h3 { margin: 0 0 4px; font-size: 16px; font-weight: 800; }
+    .locks-panel .sub { margin: 0 0 14px; font-size: 13px; color: var(--mute); }
+    .locks-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+    .lock-card {
+      background: var(--emerald-soft); border: 1px solid #A7F3D0; border-radius: 12px; padding: 12px 14px;
+    }
+    .lock-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; flex-wrap: wrap; }
+    .lock-badge { font-size: 12px; font-weight: 800; color: #065F46; }
+    .lock-pair { font-family: var(--ff-mono); font-size: 11px; background: #fff; color: #047857; padding: 2px 6px; border-radius: 5px; border: 1px solid #A7F3D0; }
+    .lock-card p { margin: 0; font-size: 12px; color: #064E3B; line-height: 1.55; }
+
+    /* Section Cards */
+    .sec-card {
+      background: var(--paper); border: 1px solid var(--line); border-radius: 16px;
+      overflow: hidden; box-shadow: 0 1px 3px rgba(15,23,42,0.04);
+      scroll-margin-top: 84px;
+    }
+    .sec-head {
+      padding: 16px 22px; background: #F8FAFC; border-bottom: 1px solid var(--line);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .sec-title-row { display: flex; align-items: flex-start; gap: 12px; }
+    .sec-code {
+      background: var(--ink); color: #FDE68A; font-family: var(--ff-mono);
+      font-weight: 800; font-size: 13px; padding: 5px 10px; border-radius: 8px;
+      margin-top: 2px;
+    }
+    .sec-head h2 { margin: 0; font-size: 17px; font-weight: 800; color: var(--ink); }
+    .zh-sub { font-weight: 600; color: var(--mute); font-size: 14.5px; }
+    .litmus { margin: 3px 0 0; font-size: 12px; color: #1D4ED8; font-weight: 500; }
+    .sec-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .pill {
+      font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+      font-family: var(--ff-mono);
+    }
+    .pill-gold { background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; }
+    .pill-slate { background: #E2E8F0; color: #334155; }
+    .pill-ok { background: #DCFCE7; color: #166534; border: 1px solid #86EFAC; }
+    .copy-btn {
+      border: 1px solid #CBD5E1; background: #fff; color: var(--ink);
+      padding: 5px 11px; border-radius: 8px; font-size: 12px; font-weight: 600;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .copy-btn:hover { background: var(--cobalt); color: #fff; border-color: var(--cobalt); }
+
+    .sec-body { padding: 20px 22px; }
+    .bilingual-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 24px;
+    }
+    body.mode-en .col-zh { display: none; }
+    body.mode-en .bilingual-grid { grid-template-columns: 1fr; }
+    body.mode-zh .col-en { display: none; }
+    body.mode-zh .bilingual-grid { grid-template-columns: 1fr; }
+
+    .col-en { border-right: 1px dashed var(--line); padding-right: 22px; }
+    body.mode-en .col-en { border-right: 0; padding-right: 0; max-width: 860px; }
+    body.mode-zh .col-zh { max-width: 860px; }
+
+    .lang-tag {
+      font-size: 10.5px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+      color: var(--cobalt); background: var(--cobalt-soft); display: inline-block;
+      padding: 3px 9px; border-radius: 6px; margin-bottom: 12px;
+    }
+    .lang-tag-zh { color: #0F766E; background: #F0FDFA; }
+
+    .sec-body p { margin: 0 0 12px; font-size: 14px; color: var(--ink2); }
+    .sec-body p:last-child { margin-bottom: 0; }
+    .num-list { margin: 0 0 14px; padding-left: 20px; font-size: 13.8px; color: var(--ink2); }
+    .num-list li { margin-bottom: 8px; }
+    .cite { color: var(--cobalt); font-weight: 700; font-size: 11px; margin-left: 1px; }
+    .todo-mark { background: #FEF08A; color: #854D0E; padding: 1px 4px; border-radius: 4px; font-weight: 700; }
+
+    /* Tables */
+    .tbl-wrap { overflow-x: auto; margin: 14px 0; border-radius: 10px; border: 1px solid var(--line); }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; text-align: left; }
+    th { background: #F1F5F9; color: var(--ink); font-weight: 700; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+    td { padding: 8px 10px; border-bottom: 1px solid var(--line); color: var(--ink2); vertical-align: top; }
+    tr:last-child td { border-bottom: none; }
+    tr.row-highlight td { background: #EFF6FF; font-weight: 700; color: var(--ink); }
+
+    /* References */
+    .ref-list { margin: 0; padding-left: 0; list-style: none; font-size: 13px; color: var(--ink2); }
+    .ref-list li { padding: 8px 0; border-bottom: 1px solid var(--line); word-break: break-word; }
+    .ref-list li:last-child { border-bottom: none; }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 24px; right: 24px; z-index: 60;
+      background: #0F172A; color: #fff; padding: 10px 18px; border-radius: 10px;
+      font-size: 13px; font-weight: 600; box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      opacity: 0; transform: translateY(10px); transition: all 0.2s; pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 1080px) {
+      .hero-inner, .shell, .bilingual-grid, .v-plan-grid { grid-template-columns: 1fr; }
+      .sidebar { position: static; }
+      .col-en { border-right: 0; padding-right: 0; border-bottom: 1px dashed var(--line); padding-bottom: 18px; }
+    }
+    @media print {
+      .topbar, .sidebar, .copy-btn { display: none !important; }
+      body { background: #fff; }
+      .shell { display: block; margin: 0; padding: 0; }
+      .sec-card, .locks-panel { break-inside: avoid; box-shadow: none; margin-bottom: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">HQ</div>
+        <div>
+          <h1>HELIQORA· Conrad Challenge Innovation Brief</h1>
+          <div class="sub">冠军级使命叙事 · 第一性原理 × TRIZ · 5 大跨题逻辑闭环全绿验证</div>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="view-switch" role="tablist" aria-label="Module switcher">
+          <button type="button" class="view-tab active" data-view="brief">商业计划书 <span class="tab-pill">Q1–Q10</span></button>
+          <button type="button" class="view-tab" data-view="video">5 分钟视频脚本 <span class="tab-pill">7 幕 · 4:43</span></button>
+        </div>
+        <div class="mode-group" role="group" aria-label="Language view">
+          <button type="button" class="mode-btn active" data-mode="both">中英对照</button>
+          <button type="button" class="mode-btn" data-mode="en">纯英文</button>
+          <button type="button" class="mode-btn" data-mode="zh">纯中文</button>
+        </div>
+        <button type="button" class="action-btn primary" id="copyAllEnBtn">复制商业计划书英文</button>
+        <a class="action-btn" href="HELIQORA_Cooling_Animation_EN.html" style="text-decoration:none;border-color:rgba(56,189,248,0.55);color:#7DD3FC;">3D 英文散热动画</a>
+        <button type="button" class="action-btn" onclick="window.print()">打印 / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="view-brief" class="app-view">
+  <section class="hero">
+    <div class="hero-inner">
+      <div>
+        <div class="hero-badges">
+          <span class="h-badge gold">CONRAD CHALLENGE · FINALIST-GRADE BRIEF</span>
+          <span class="h-badge">HEALTH &amp; NUTRITION / ENERGY &amp; ENVIRONMENT</span>
+          <span class="h-badge">TRIZ #13 · #1 · #15</span>
+        </div>
+        <h2>HELIQORA：基于微负压边界层与闭环热负荷预警的户外防中暑降温工装</h2>
+        <p>严格对标 Conrad Challenge 评委全维度评分红线（11 大模块权重 100% 覆盖），全文英文 Q1–Q10 精准控词在 <strong>2715 / 3,000 词</strong>黄金区间，同步锚定 ILO/Science/OSHA 权威出处、Seamcult 0 误差 10 片工业纸样进展与全闭环单品经济账。</p>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi-box">
+          <div class="kpi-label">英文全文词数（Q1–Q10）</div>
+          <div class="kpi-val green">2715 <span style="font-size:13px;color:#94A3B8">/ 3,000</span></div>
+          <div class="kpi-sub">10/10 题均严格低于单题上限</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">跨题逻辑闭环</div>
+          <div class="kpi-val sky">5 / 5 PASS</div>
+          <div class="kpi-sub">痛点·BOM·SOM·渠道·融资全对齐</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">第 3 年自下而上 SOM</div>
+          <div class="kpi-val">$4.8M</div>
+          <div class="kpi-sub">400 家车队 × $12K ACV（8 万人）</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">量产毛利率 &amp; 盈亏平衡</div>
+          <div class="kpi-val">56.8%</div>
+          <div class="kpi-sub">3,803 件（约 19 家企业）第 2 年盈利</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="side-panel">
+        <div class="side-title"><span>章节导航（词数/上限）</span><span>10 题</span></div>
+        <a href="#q1" class="nav-link"><span class="nav-code">Q1</span><span class="nav-name">电梯演讲（使命开篇）</span><span class="nav-wc">142/150</span></a><a href="#q2" class="nav-link"><span class="nav-code">Q2</span><span class="nav-name">使命型团队与护城河</span><span class="nav-wc">117/150</span></a><a href="#q3" class="nav-link"><span class="nav-code">Q3</span><span class="nav-name">痛点叙事与核心矛盾</span><span class="nav-wc">281/300</span></a><a href="#q4" class="nav-link"><span class="nav-code">Q4</span><span class="nav-name">第一性原理 × TRIZ 破局与护城河</span><span class="nav-wc">708/750</span></a><a href="#q5" class="nav-link"><span class="nav-code">Q5</span><span class="nav-name">从假设到实证的迭代之路</span><span class="nav-wc">399/450</span></a><a href="#q6" class="nav-link"><span class="nav-code">Q6</span><span class="nav-name">目标市场与行业生态</span><span class="nav-wc">291/300</span></a><a href="#q7" class="nav-link"><span class="nav-code">Q7</span><span class="nav-name">竞争格局与破局定位</span><span class="nav-wc">265/300</span></a><a href="#q8" class="nav-link"><span class="nav-code">Q8</span><span class="nav-name">滩头切入与增长飞轮</span><span class="nav-wc">128/150</span></a><a href="#q9" class="nav-link"><span class="nav-code">Q9</span><span class="nav-name">自我造血的商业引擎与单品账</span><span class="nav-wc">257/300</span></a><a href="#q10" class="nav-link"><span class="nav-code">Q10</span><span class="nav-name">务实融资与里程碑解锁</span><span class="nav-wc">127/150</span></a>
+        <a href="#refs" class="nav-link"><span class="nav-code">REF</span><span class="nav-name">权威参考文献</span><span class="nav-wc">13 条</span></a>
+        <a href="#locks" class="nav-link"><span class="nav-code">AUDIT</span><span class="nav-name">5 大逻辑闭环自检</span><span class="nav-wc">5/5</span></a>
+        <a href="#" id="sideJumpVideo" class="nav-link" style="margin-top:6px;background:#EFF6FF;color:#1D4ED8;font-weight:700;"><span class="nav-code" style="background:#1D4ED8;color:#fff;">VID</span><span class="nav-name">5 分钟产品视频脚本</span><span class="nav-wc">4:43</span></a>
+      </div>
+
+      <div class="todo-box" style="background:#ECFDF5;border-color:#A7F3D0;color:#065F46;">
+        <strong style="color:#065F46;">全稿已去占位符 · 冲刺 95 分最后一步</strong>
+        <ul>
+          <li><strong>零占位符完成</strong>：5 位实名队员、18 人一线访谈、Kuchofuku 专利号对比及中美官方企业基数已全部入稿！</li>
+          <li><strong>周末冲冠加成（+5 分）</strong>：完成 10 组 37°C 加热板+5010 鼓风机桌面温降实测后，替换 Q1/Q5 中的模型估算值即可冲击全球总决赛 93–95 分。</li>
+        </ul>
+      </div>
+    </aside>
+
+    <main class="content">
+      <!-- 5 Consistency Locks -->
+      <section id="locks" class="locks-panel">
+        <h3>评委 5 大跨题逻辑一致性闭环核验（5 / 5 全部通过）</h3>
+        <p class="sub">对照《Conrad Challenge 评委全维度评分标准与自检系统》，全文所有技术参数、BOM 成本、市场规模、渠道与融资里程碑已通过程序化交叉验算，零前后矛盾。</p>
+        <div class="locks-grid">
+          
+    <div class="lock-card">
+      <div class="lock-top">
+        <span class="lock-badge">✓ C1 · 问题与影响闭环</span>
+        <span class="lock-pair">Q3 ↔ Q4</span>
+      </div>
+      <p>Q3 提出 38°C+ 正压吹热风勾挂、冰背心 2h 饱和、油汗失效与无预警四大痛点；Q4 用 TRIZ #13/#1/#15 逐一对应量化破局（5–7°C 目标降幅、修身零勾挂、50+ 次水洗、20 分钟热负荷震动预警）。</p>
+    </div>
+    
+    <div class="lock-card">
+      <div class="lock-top">
+        <span class="lock-badge">✓ C2 · 技术与成本闭环</span>
+        <span class="lock-pair">Q4 ↔ Q9</span>
+      </div>
+      <p>Q4 提及的 TiO₂/BaSO₄ 辐射布、梯度网眼、3D 蜂窝间隔网、双 IP54 4010/5010 鼓风机、55°C 电池、3 组 28°C PCM、SHT40/MCU 三防 PCB 在 Q9 单件 BOM 表中 100% 完整列支（试产 $62 → 量产 $44）。</p>
+    </div>
+    
+    <div class="lock-card">
+      <div class="lock-top">
+        <span class="lock-badge">✓ C3 · 市场与收入闭环</span>
+        <span class="lock-pair">Q6 ↔ Q9</span>
+      </div>
+      <p>Q6 第 3 年 SOM = 400 家客户 × $12,000 ACV = $4.8M，与 Q9 80/20 组合定价（160×$38 + 40×$98 = $10,000 首单 + $2,000/年复购）及第 1–3 年营收爬坡（$120K → $720K → $4.8M）完全精确一致。</p>
+    </div>
+    
+    <div class="lock-card">
+      <div class="lock-top">
+        <span class="lock-badge">✓ C4 · 客户与渠道闭环</span>
+        <span class="lock-pair">Q6 ↔ Q8</span>
+      </div>
+      <p>Q6 明确 Buyer 为企业 EHS 总监、Payer 为企业劳保预算/市政招标；Q8 精准采用 B2B 直销 + 区域劳保分销 + EHS 展会红外热像实测，CAC &lt; $1,200（10:1 首年收入回报），避开无效 C 端投流。</p>
+    </div>
+    
+    <div class="lock-card">
+      <div class="lock-top">
+        <span class="lock-badge">✓ C5 · 进度与融资闭环</span>
+        <span class="lock-pair">Q5 ↔ Q10</span>
+      </div>
+      <p>Q5 未来 12 个月三大里程碑（M1 水洗/CFD/热板测试、M2 50 件试产+安全认证+临时专利、M3 30 人夏季实穿 ROI）与 Q10 $45,000 种子资金用途（40%/30%/20%/10%）1:1 逐项锁死。</p>
+    </div>
+    
+        </div>
+      </section>
+
+      <!-- Q1-Q10 Sections -->
+      
+    <article id="q1" class="sec-card">
+      <div class="sec-head">
+        <div class="sec-title-row">
+          <span class="sec-code">Q1</span>
+          <div>
+            <h2>Elevator Pitch <span class="zh-sub">· 电梯演讲（使命开篇）</span></h2>
+            <p class="litmus">评委暗审：评委只读 150 词是否立刻明白：做什么、卖给谁、凭什么赢？</p>
+          </div>
+        </div>
+        <div class="sec-meta">
+          <span class="pill pill-slate">权重 6%</span>
+          <span class="pill pill-ok">142 / &lt;150 words (95%)</span>
+          <button type="button" class="copy-btn" data-sec="q1">复制英文提交稿</button>
+        </div>
+      </div>
+      <div class="sec-body bilingual-grid">
+        <div class="col-en" data-lang="en">
+          <div class="lang-tag">OFFICIAL ENGLISH SUBMISSION · 可直接粘贴至 Conrad 官网</div>
+          <p>Meteorologists warn the Pacific is building toward what could become the strongest El Niño on record—threatening prolonged 40°C+ heatwaves across cities and job sites <sup class="cite">[13]</sup>. Yet the people who pave our roads and sweep our streets cannot step indoors; they work under hi-vis vests that trap sweat like plastic wrap. Worldwide, 2.41 billion workers already endure hazardous heat, driving 22.85 million injuries and 18,970 preventable deaths annually <sup class="cite">[1]</sup>.</p>
+<p>We built HELIQORA to end the false choice between bulky two-hour ice vests and ballooning waist-fan jackets that blow scorching air onto skin. Our modular workwear unites radiative-cooling twill, sweat-wicking gradient mesh, and rear-collar micro-negative-pressure extraction with an automated heatstroke vibration alert—targeting a 5–7°C drop (3–5°C passive unpowered) with 10-second washability.</p>
+<p>Backed by an audited 10-piece pattern and 18 frontline worker interviews <sup class="cite">[10]</sup>, our $38/$98 B2B fleet model targets a $19.6B workwear market <sup class="cite">[5]</sup>.</p>
+        </div>
+        <div class="col-zh" data-lang="zh">
+          <div class="lang-tag lang-tag-zh">中文精译对照 · 内部审阅与路演底稿</div>
+          <p>气象预警显示，太平洋正加速酝酿可能成为有气象记录以来最强的厄尔尼诺事件——今夏一旦爆发，持续 40°C 以上的极端热浪将直击城市街道与施工走廊 <sup class="cite">[13]</sup>。但那些为我们铺路修桥、清扫城市的户外劳动者无处可躲，仍不得不裹在像保鲜膜一样密不透风的强制反光衣下直面炙烤。全球每年已有 24.1 亿劳动者暴露在危险高温中，酿成 2,285 万起工伤与 18,970 例本可避免的死亡 <sup class="cite">[1]</sup>。</p>
+<p>我们打造 HELIQORA，旨在终结“两小时化水的笨重冰背心”与“往身上吹热风、鼓胀勾挂的腰挂风扇服”之间的无奈妥协。这套模块化防中暑工装融合辐射制冷斜纹布、梯度排汗网眼、后领微负压抽湿与自动热射病震动预警，目标实现 5–7°C 降幅（断电保留 3–5°C 被动降温），电子件 10 秒快拆耐水洗。</p>
+<p>依托 0 误差审计的 10 片纸样与 18 名一线工人实地访谈 <sup class="cite">[10]</sup>，我们以 $38/$98 企业配发模式切入 196 亿美元防护工装市场 <sup class="cite">[5]</sup>，为即将到来的极端酷暑做好硬核准备。</p>
+        </div>
+      </div>
+    </article>
+    
+    <article id="q2" class="sec-card">
+      <div class="sec-head">
+        <div class="sec-title-row">
+          <span class="sec-code">Q2</span>
+          <div>
+            <h2>Team <span class="zh-sub">· 使命型团队与护城河</span></h2>
+            <p class="litmus">评委暗审：为什么是你们这支团队（而不是别人）能把硬件与商业做成？</p>
+          </div>
+        </div>
+        <div class="sec-meta">
+          <span class="pill pill-slate">权重 5%</span>
+          <span class="pill pill-ok">117 / &lt;150 words (78%)</span>
+          <button type="button" class="copy-btn" data-sec="q2">复制英文提交稿</button>
+        </div>
+      </div>
+      <div class="sec-body bilingual-grid">
+        <div class="col-en" data-lang="en">
+          <div class="lang-tag">OFFICIAL ENGLISH SUBMISSION · 可直接粘贴至 Conrad 官网</div>
+          <p>The people who pave our roads and sweep our streets should never have to choose between safety compliance and surviving the heat. As an extreme El Niño approaches, five of us united around one shared conviction—turning science and engineering into real protection for frontline workers:</p>
+<div class="tbl-wrap"><table><thead><tr><th>Member</th><th>Role</th><th>What They Own</th></tr></thead><tbody><tr><td>Ziqing Yang (Captain)</td><td>Thermal &amp; Materials Lead</td><td>Radiative/wicking textiles, thermal bench tests, lead presenter</td></tr><tr><td>Zixu Wang</td><td>Pattern &amp; Ergonomics Lead</td><td>Seamcult 10-piece zoned pattern, GB/ANSI hi-vis &amp; fit compliance</td></tr><tr><td>Xingyu Chen</td><td>Mechanical &amp; CFD Lead</td><td>Fusion 360 collar shrouds, 10s IP54 clips, airflow CFD</td></tr><tr><td>Miduo Dai</td><td>Embedded &amp; Safety Lead</td><td>SHT40/MCU closed-loop PWM, heatstroke haptic alert, battery safety</td></tr><tr><td>Yicheng Feng</td><td>EHS Strategy &amp; Finance</td><td>Frontline worker interviews (n=18), unit economics, IP &amp; pilot ops</td></tr></tbody></table></div>
+        </div>
+        <div class="col-zh" data-lang="zh">
+          <div class="lang-tag lang-tag-zh">中文精译对照 · 内部审阅与路演底稿</div>
+          <p>那些在黎明前清扫街道、在烈日下修桥铺路的劳动者，不该在“遵守安全着装”与“避免热射病倒下”之间被迫妥协。面对步步逼近的超级厄尔尼诺，我们五个人因同一个信念走在一起——用扎实的科学与工程能力，为烈日下最值得被守护的一线劳动者打造一件真正管用的降温工装：</p>
+<div class="tbl-wrap"><table><thead><tr><th>成员</th><th>角色</th><th>核心负责领域</th></tr></thead><tbody><tr><td>Ziqing Yang（队长）</td><td>项目总控与热工面料负责人</td><td>辐射制冷与导湿面料研发、热工台架测试、总答辩主讲</td></tr><tr><td>Zixu Wang</td><td>服装制版与人机合规负责人</td><td>Seamcult 10 片分区工业纸样、GB/ANSI 反光与合体合规</td></tr><tr><td>Xingyu Chen</td><td>机械结构与 CFD 仿真负责人</td><td>Fusion 360 后领风道罩、10 秒 IP54 快拆卡扣与气流 CFD</td></tr><tr><td>Miduo Dai</td><td>嵌入式与防中暑安全负责人</td><td>SHT40/MCU 闭环调速、热射病震动预警与电池安全保护</td></tr><tr><td>Yicheng Feng</td><td>EHS 商业战略与财务负责人</td><td>18 名一线工人实地访谈、单品经济账、专利检索与试点运营</td></tr></tbody></table></div>
+        </div>
+      </div>
+    </article>
+    
+    <article id="q3" class="sec-card">
+      <div class="sec-head">
+        <div class="sec-title-row">
+          <span class="sec-code">Q3</span>
+          <div>
+            <h2>Opportunity <span class="zh-sub">· 痛点叙事与核心矛盾</span></h2>
+            <p class="litmus">评委暗审：这是刚需止痛药还是锦上添花？为什么必须现在（Why Now）解决？</p>
+          </div>
+        </div>
+        <div class="sec-meta">
+          <span class="pill pill-slate">权重 9%</span>
+          <span class="pill pill-ok">281 / &lt;300 words (94%)</span>
+          <button type="button" class="copy-btn" data-sec="q3">复制英文提交稿</button>
+        </div>
+      </div>
+      <div class="sec-body bilingual-grid">
+        <div class="col-en" data-lang="en">
+          <div class="lang-tag">OFFICIAL ENGLISH SUBMISSION · 可直接粘贴至 Conrad 官网</div>
+          <p>Climate scientists are sounding an urgent alarm: on top of the warmest baseline in modern history, the tropical Pacific is building toward what models warn could become the strongest El Niño event on meteorological record—threatening to lock prolonged 40°C+ heat domes over major cities and industrial corridors <sup class="cite">[13]</sup>. Now picture a steel fixer standing on an unshaded bridge deck at 2:00 PM under that incoming heat. Beneath mandatory high-visibility layers, trapped sweat pushes inside-garment humidity past 85%, evaporation stalls, and core body temperature rises silently toward exertional heatstroke.</p>
+<p>Long before the next super El Niño peaks, occupational heat is already a global emergency. The International Labour Organization reports that 2.41 billion workers—71% of the global workforce—endure excessive heat annually, driving 22.85 million injuries, 18,970 deaths, and 26 million chronic kidney disease cases <sup class="cite">[1]</sup>. Why now? Because an imminent super El Niño is colliding with tightening legal mandates—including OSHA’s proposed Heat Illness Prevention Rule (29 CFR 1910.148) and China’s GB 20653 heat-safety standards <sup class="cite">[7]</sup><sup class="cite">[8]</sup>—turning frontline cooling from optional welfare into urgent employer compliance.</p>
+<p>Heat punishes operations just as severely. Heavy outdoor productivity drops 20–30% above 35°C wet-bulb thresholds, while a single heatstroke hospitalization costs employers $5,000–$15,000+ in medical claims, downtime, and liability <sup class="cite">[1]</sup><sup class="cite">[7]</sup>. Yet job sites destroy fragile gear through blazing sun, heavy sweat, concrete dust, oil grime, scaffolding snags, and 50+ industrial washes.</p>
+<p>Every legacy option remains trapped in an unforgiving trade-off. Waist-fan jackets blow &gt;38°C hot air inward and balloon into snag hazards. Ice vests weigh 1.8–2.5 kg and melt out in 90–120 minutes. Lab radiative fabrics foul with sweat and oil, thermoelectric neck coolers dump waste heat beside the skin, and none warn a worker before silent heatstroke strikes.</p>
+        </div>
+        <div class="col-zh" data-lang="zh">
+          <div class="lang-tag lang-tag-zh">中文精译对照 · 内部审阅与路演底稿</div>
+          <p>全球气象机构正在拉响紧迫警报：在近年来屡破纪录的高温基线之上，赤道太平洋正加速酝酿一场可能成为有气象记录以来最强的超级厄尔尼诺事件，预计将把持续多周的 40°C+“热穹顶”死死压在主要城市与施工走廊之上 <sup class="cite">[13]</sup>。想象一下，在即将到来的极端酷暑午后两点，一名钢筋工站在毫无遮蔽的高架桥面，裹在强制穿着的反光工装里——排不出去的汗水几分钟内就把衣内湿度推过 85%，汗液停止蒸发，核心体温在不知不觉中滑向劳力型热射病的生死边缘。</p>
+<p>甚至在下一轮超级厄尔尼诺抵达峰值之前，职业高温就已经是一场全球危机。国际劳工组织（ILO）报告显示，全球每年已有 24.1 亿名劳动者——占全部劳动力的 71%——遭受过度职业高温暴露，酿成 2,285 万起工伤、18,970 例死亡以及 2,600 万例热相关慢性肾病 <sup class="cite">[1]</sup>。为何刻不容缓？因为近在眼前的最强厄尔尼诺，正与日趋严格的法规红线迎头相撞——包括美国 OSHA 拟议高温防护法规（29 CFR 1910.148）与中国 GB 20653 职业高温安全规范 <sup class="cite">[7]</sup><sup class="cite">[8]</sup>——防中暑已从“企业福利”彻底升级为迫在眉睫的合规底线。</p>
+<p>酷热同样在剧烈吞噬工地效益。高湿热环境下重体力工效下滑 20–30%；单起热射病住院事故即可触发 5,000–15,000 美元以上的医疗赔付、停工与追责成本 <sup class="cite">[1]</sup><sup class="cite">[7]</sup>。但真实工地极其残酷：烈日暴晒、大汗淋漓、水泥灰与机油污染、脚手架勾挂风险以及 50 次以上强力工业机洗，让脆弱装备根本撑不过半个夏天。</p>
+<p>现有降温产品全部困在无解的死结里：腰挂正压风扇服在 38°C 以上只会往身上灌热风，鼓起的衣身极易勾挂脚手架；相变冰背心重达 1.8–2.5 kg，90–120 分钟便融化饱和；实验室辐射制冷面料沾汗沾油即失效；半导体挂脖器反而把废热排在颈边——更致命的是，没有任何一件装备能在工人倒下前发出预警。</p>
+        </div>
+      </div>
+    </article>
+    
+    <article id="q4" class="sec-card">
+      <div class="sec-head">
+        <div class="sec-title-row">
+          <span class="sec-code">Q4</span>
+          <div>
+            <h2>Innovation <span class="zh-sub">· 第一性原理 × TRIZ 破局与护城河</span></h2>
+            <p class="litmus">评委暗审：工程师看原理是否成立、可制造？专利律师看护城河是否站得住？影响算得出来吗？</p>
+          </div>
+        </div>
+        <div class="sec-meta">
+          <span class="pill pill-gold">高权重 24%</span>
+          <span class="pill pill-ok">708 / &lt;750 words (94%)</span>
+          <button type="button" class="copy-btn" data-sec="q4">复制英文提交稿</button>
+        </div>
+      </div>
+      <div class="sec-body bilingual-grid">
+        <div class="col-en" data-lang="en">
+          <div class="lang-tag">OFFICIAL ENGLISH SUBMISSION · 可直接粘贴至 Conrad 官网</div>
+          <p>Instead of strapping bigger fans or heavier ice onto an old uniform, we stepped back to basic thermodynamics. Under intense sun, human heat balance obeys Q_net = Q_solar + Q_metabolic − Q_rad − Q_evap. Legacy cooling jackets stumble because they cling to two flawed habits: pushing outside air inward—which actually heats skin once ambient air exceeds ~35°C—and wrapping the entire torso in one uniform textile. Strip away those habits and the physics speaks clearly: turn solar energy away before it hits skin, release body heat through the 8–13 μm atmospheric window, keep a thin air gap open beneath heavy safety harnesses, and pull saturated vapor outward so sweat’s latent heat (2.4 MJ/kg) keeps cooling the body even at 42°C.</p>
+<p>Guided by three TRIZ principles, we turned that physics into a cohesive three-layer garment:</p>
+<ol class='num-list'><li><strong>TRIZ #13 (Inversion) — Rear-Collar Micro-Negative-Pressure Extraction</strong>: Rather than inflating the waist with hot air, two ultra-thin rear-collar brushless micro-blowers (standard 4010/5010, 10–15 mm thick, IP54 potted, ~1.8 W drawing ~35–45 L/min) gently pull warm, humid vapor out through a 3.5 mm crush-resistant 3D honeycomb spine spacer (holding ≥2.5 mm clearance even under five-point harnesses). The silhouette stays slim and snag-free, while faster evaporation delivers cooling precisely when sweating intensifies.</li><li><strong>TRIZ #1 (Segmentation) — Zoned Textiles &amp; 10-Second Washability</strong>: We split the jacket by thermal role. Zone A (sun-baked shoulders, chest, back yoke, outer sleeves) uses TiO₂/BaSO₄ radiative-cooling twill finished with a PFAS-free nano stain-release treatment (≥85–90% solar reflectance, ≥0.85 mid-IR emissivity, UPF 50+ <sup class="cite">[2]</sup><sup class="cite">[8]</sup>). Zone B (underarms, side gussets, inner sleeves, spine vent) uses hydrophobic-inside/hydrophilic-outside gradient mesh (OMMC ≥0.65 <sup class="cite">[3]</sup>) to pump sweat outward. Zone C holds removable 180 g 28°C plant-based PCM packs at the neck and lower back that recharge in cold tap water in 15–20 minutes without icy condensation <sup class="cite">[4]</sup>. Every electronic pod unclips in 10 seconds so the garment survives 50+ industrial washes (≤5% reflectance decay) and keeps a fail-safe 3–5°C passive cooling floor even with zero battery power.</li><li><strong>TRIZ #15 (Dynamics) — Hands-Free Closed-Loop Heatstroke Alert</strong>: A spine-duct SHT40 sensor and wide-temp MCU read microclimate temperature and humidity every 10 seconds. Below 34.5°C and 65% RH, the blowers rest silently at 0 dB; when heat and sweat spike, stepless 35–100% PWM ramps airflow automatically, stretching battery life by 40% to ≥8 hours on a 55°C thermal-cutoff pack. If microclimate heat index stays ≥40°C equivalent for 20 straight minutes, a waist motor delivers three distinct pulses plus a flashing LED—and optional BLE relay to safety officers—before collapse occurs.</li></ol>
+<div class="tbl-wrap"><table><thead><tr><th>Industry Contradiction</th><th>Legacy Assumption</th><th>First-Principles / TRIZ Solution</th><th>Target Performance</th></tr></thead><tbody><tr><td>Cooling vs. Snag at ≥38°C</td><td>Positive waist blow-in</td><td>TRIZ #13: Rear-collar negative-pressure extraction + 3.5 mm spacer</td><td>5–7°C drop; slim anti-snag fit</td></tr><tr><td>Radiative Cooling vs. Grime/Wash</td><td>Uniform lab fabric</td><td>TRIZ #1: A/B/C zoning + PFAS-free finish + 10s quick-detach pods</td><td>50+ washes; 3–5°C passive floor</td></tr><tr><td>Shift Runtime vs. Silent Heatstroke</td><td>Manual 3-speed switch</td><td>TRIZ #15: SHT40 closed-loop PWM + 20-min heat-index haptic alert</td><td>+40% runtime (≥8h); active alert</td></tr></tbody></table></div>
+<p>One modular chassis adapts smoothly across four outdoor professions—construction (GB 20653 Class 2, plus a battery-free FR/AS GB 8965.1 welding version), municipal sanitation (Class 2/3 passive fleets with depot PCM tubs), traffic control (Class 3 hi-vis), and delivery couriers (≤450 g with wind-scoop chest vents)—all using perforated heat-transfer reflective strips that preserve back-vent breathability <sup class="cite">[8]</sup>.</p>
+<p>For one worker, HELIQORA restores breathing room under 42°C glare. Scaled across our Year-3 SOM of 80,000 workers, cutting baseline occupational heat injuries (0.95% ILO global average <sup class="cite">[1]</sup>) by just 25% prevents ~190 serious heat incidents a year and saves employers ~$1.4M+ in medical and downtime losses. Directly advancing four UN Sustainable Development Goals <sup class="cite">[9]</sup>, HELIQORA protects worker health (<strong>SDG 3</strong>), delivers safer outdoor working conditions (<strong>SDG 8</strong>), replaces disposable gear with 50-wash modular, PFAS-free, bio-PCM design (<strong>SDG 12</strong>), and builds low-energy climate adaptation against extreme El Niño heat (<strong>SDG 13</strong>).</p>
+<div class="tbl-wrap"><table><thead><tr><th>IP &amp; Moat Layer</th><th>Protected Asset</th><th>Defensibility &amp; Prior-Art Separation</th></tr></thead><tbody><tr><td>Utility Patent</td><td>Anti-short-circuit rear-collar negative-pressure shroud + 3.5 mm 3D spacer duct</td><td>Clearly departs from positive-blow waist-fan patents (US7120938B2, US12285060B2 <sup class="cite">[11]</sup>) via inverted collar extraction</td></tr><tr><td>Invention Patent</td><td>Microclimate (T/RH) closed-loop PWM &amp; 20-min physiological heat-alert state machine</td><td>Links real-time inside-garment sensing directly to stepless airflow and EHS early warning</td></tr><tr><td>Trade Secret &amp; Design</td><td>10-piece zoned pattern grading, PFAS-free coating weight, 10s IP54 clip &amp; perforated hi-vis</td><td>Cross-disciplinary textile-hardware coupling strengthened by field heat-calibration data</td></tr></tbody></table></div>
+        </div>
+        <div class="col-zh" data-lang="zh">
+          <div class="lang-tag lang-tag-zh">中文精译对照 · 内部审阅与路演底稿</div>
+          <p>我们没有顺着老路去换更大的风扇或塞更重的冰块，而是回到最基础的热力学重新思考。烈日下，人体的热平衡遵循一条朴素的物理方程：Q_net = Q_solar + Q_metabolic − Q_rad − Q_evap。传统降温衣之所以屡屡碰壁，是因为陷入了两个想当然的习惯——总想着往衣服里吹风（可一旦外界超过 35°C，吹进来的反而成了热风），又总想用一块布包住全身。抛开这些惯性后，破局的方向非常清楚：先把太阳热挡在皮肤之外，让身体通过 8–13 μm 大气窗口向外辐射散热，在背负安全带时守住脊背的微薄空气层，再把饱和湿热悄悄抽走，让汗液高达 2.4 MJ/kg 的蒸发潜热在 42°C 酷暑中也能持续带走热量。</p>
+<p>沿着三条 TRIZ 创新原理，我们将这套物理逻辑融合成一件和谐的三层工装：</p>
+<ol class='num-list'><li><strong>TRIZ #13（反向作用）——后领微负压抽湿</strong>：不再从腰部鼓风撑大衣服，而是在后领嵌入两枚仅 10–15 mm 厚的无刷离心微鼓风机（标准 4010/5010，IP54 灌胶，总功耗仅约 1.8 W、有效换气 ~35–45 L/min），顺着脊柱 3.5 mm 抗压 3D 蜂窝间隔网（即使背负五点式安全带仍保留 ≥2.5 mm 通风间隙）向外轻柔抽走湿热空气。整衣修身不勾挂，而且工人越出汗，蒸发制冷越强劲。</li><li><strong>TRIZ #1（分割原理）——热力学分区与 10 秒快拆耐洗</strong>：我们让每一寸面料各司其职。A 区暴晒面（肩、胸、后育克、大臂外侧）采用 TiO₂/BaSO₄ 辐射制冷斜纹机织布加无氟纳米防污整理，太阳反射率 ≥85–90%，中红外发射率 ≥0.85，防晒达 UPF 50+ <sup class="cite">[2]</sup><sup class="cite">[8]</sup>；B 区高汗面（腋下、侧腰、内袖与脊柱风道）换上内疏水外亲水梯度排汗网眼（OMMC ≥0.65 <sup class="cite">[3]</sup>），把汗水主动泵向外层；C 区则在颈后与后腰设置可插拔 180 g 28°C 植物基相变冷袋，冷自来水浸泡 15–20 分钟就能复原，温和凉爽不结露 <sup class="cite">[4]</sup>。所有电子件通过防水卡扣 10 秒拆净，整衣轻松经受 50 次以上工业机洗（反射率衰减 ≤5%），即便不插电池，也稳稳守住 3–5°C 的失效安全被动降温底线。</li><li><strong>TRIZ #15（动态化原理）——免操作闭环调速与热射病预警</strong>：脊柱风道内的工业级 SHT40 传感器与宽温 MCU 每 10 秒感知一次衣内温湿度。低于 34.5°C / 65% RH 时风机 0 dB 静默休眠；湿热一旦攀升，35–100% 无级 PWM 自动加速抽湿，令 55°C 过温断电电池包续航延长 40%，轻松覆盖 ≥8 小时完整班次。若衣内等效热负荷连续 20 分钟触及 ≥40°C 危险线，腰侧马达立刻发出三短震加 LED 闪烁（可选 BLE 同步班组安全员），在倒下之前把人拉回阴凉处。</li></ol>
+<div class="tbl-wrap"><table><thead><tr><th>行业死结</th><th>传统惯性做法</th><th>第一性原理 / TRIZ 破局设计</th><th>目标量化成效</th></tr></thead><tbody><tr><td>38°C+ 降温 vs. 鼓衣勾挂</td><td>腰部正压向内鼓风</td><td>TRIZ #13：后领微负压抽湿 + 3.5 mm 抗压 3D 风道</td><td>降幅 5–7°C；修身零勾挂</td></tr><tr><td>辐射制冷 vs. 油汗与机洗</td><td>全身单一实验室面料</td><td>TRIZ #1：A/B/C 分区 + 无氟防污 + 10 秒全拆电子件</td><td>50+ 次机洗；断电仍降 3–5°C</td></tr><tr><td>长续航 vs. 静默热射病</td><td>手动三档机械开关</td><td>TRIZ #15：SHT40 闭环调速 + 20 分钟热负荷震动预警</td><td>续航 +40%（≥8h）；主动预警</td></tr></tbody></table></div>
+<p>同一套模块化底座可自然衍生出四大户外工种版本：建筑高空版（GB 20653 2 级，明火电焊切换无电池阻燃 GB 8965.1 纯被动版）、市政环卫版（2/3 级被动全员配发叠加驿站冷袋回充）、交警执勤版（3 级高可视）以及外卖骑手版（≤450 g 迎风胸口透气拉链），全部采用分段镂空热转印反光条，合规警示却绝不闷死背部风道 <sup class="cite">[8]</sup>。</p>
+<p>对单个劳动者而言，HELIQORA 是在 42°C 烈日下多出的一份安全余量；按第 3 年 SOM 覆盖 80,000 名户外工人测算，哪怕仅将职业热伤害基线发生率（ILO 全球均值 0.95% <sup class="cite">[1]</sup>）压降 25%，每年也能避免约 190 起严重热射病工伤、为企业挽回超 140 万美元停工医疗损失。该项目直接呼应四项联合国可持续发展目标（UN SDGs）<sup class="cite">[9]</sup>：以主动预警守护劳动者生命健康（<strong>SDG 3 良好健康与福祉</strong>）、以合规安全工装保障高温一线职业尊严（<strong>SDG 8 体面工作与经济增长</strong>）、以 10 秒可拆维修、无氟整理、50 次耐洗与植物基相变材料减少装备浪费（<strong>SDG 12 负责任消费和生产</strong>），并以低能耗辐射微气候方案应对极端厄尔尼诺热浪（<strong>SDG 13 气候行动</strong>）。</p>
+<div class="tbl-wrap"><table><thead><tr><th>护城河层级</th><th>受保护核心资产</th><th>现有技术区隔与防御逻辑</th></tr></thead><tbody><tr><td>实用新型专利</td><td>防气密短路的后领微负压导流罩与 3.5 mm 3D 间隔风道耦合结构</td><td>对比腰部正压风扇服核心专利（US7120938B2、US12285060B2 <sup class="cite">[11]</sup>），以后领反向抽湿与抗压风道形成清晰区隔</td></tr><tr><td>发明专利</td><td>衣内温湿闭环 PWM 无感调速与 20 分钟生理热负荷预警状态机</td><td>将微气候生理模型直接绑定衣物气动控制与 EHS 主动安全预警</td></tr><tr><td>商业机密与外观设计</td><td>10 片分区纸样放码参数、无氟防污克重、10 秒 IP54 卡扣与镂空反光布局</td><td>跨纺织-结构-电子深度融合，叠加真实工地热负荷标定数据飞轮壁垒</td></tr></tbody></table></div>
+        </div>
+      </div>
+    </article>
+    
+    <article id="q5" class="sec-card">
+      <div class="sec-head">
+        <div class="sec-title-row">
+          <span class="sec-code">Q5</span>
+          <div>
+            <h2>Validation and Progress <span class="zh-sub">· 从假设到实证的迭代之路</span></h2>
+            <p class="litmus">评委暗审：你们是真的动手建出并验证了，还是停留在 PPT 和脑补阶段？</p>
+          </div>
+        </div>
+        <div class="sec-meta">
+          <span class="pill pill-gold">高权重 16%</span>
+          <span class="pill pill-ok">399 / &lt;450 words (89%)</span>
+          <button type="button" class="copy-btn" data-sec="q5">复制英文提交稿</button>
+        </div>
+      </div>
+      <div class="sec-body bilingual-grid">
+        <div class="col-en" data-lang="en">
+          <div class="lang-tag">OFFICIAL ENGLISH SUBMISSION · 可直接粘贴至 Conrad 官网</div>
+          <p>Good hardware rarely survives first contact with a real job site—and we learned that early. Our V0 sketch stitched flexible solar patches across the shoulders and threaded micro-tubing for water cooling. Tested against daily construction reality, both failed quickly: carrying steel pipes cracks thin photovoltaics and 50 industrial washes delaminate them, while silicone tubes kink when workers bend and risk leaks. Returning to first principles led us to V1’s dry modular design—separating a rugged 10-piece zoned shell from 10-second snap-off IP54 blowers and swappable 28°C PCM packs.</p>
+<p>Before spending a dollar on tooling, we drafted the complete 175/96A (L-size) 10-piece pattern in Seamcult and passed automated geometry, seam-length, and completeness audits with zero errors and zero warnings. Running the 2D assembly check caught inverted seam orientations on both the front-side panels and two-piece sleeves—saving sample rework before cutting fabric. Alongside the pattern, we locked a 14-parameter Fusion 360 shroud/CFD spec and our SHT40 firmware state machine.</p>
+<p>Most importantly, we went outside and listened. Across primary interviews with 18 municipal sanitation and construction workers <sup class="cite">[10]</sup>, crews were eager for cooler workwear yet candid about why past gear stayed in lockers—stifling hi-vis vests, switches unusable through work gloves, snagging hems, and tight budgets. Their voice directly shaped our perforated vents, button-free automatic PWM, and 80/20 fleet package:</p>
+<div class="tbl-wrap"><table><thead><tr><th>Validation Pillar</th><th>What We Built &amp; Checked</th><th>Key Metric / Finding</th><th>Engineering Pivot</th></tr></thead><tbody><tr><td>2D Pattern (V1)</td><td>10-piece 175/96A jacket audited in Seamcult</td><td>0 errors/warnings; 110.0 cm chest (+14 cm); 49.34 cm collar; +1.69 cm sleeve ease</td><td>Fixed front/sleeve seam reversals; added B-zone underarm gussets</td></tr><tr><td>Hardware &amp; Firmware</td><td>14-param Fusion 360 spec + SHT40 state machine</td><td>4010/5010 shroud (≥60% open grille); 10s sample cycle; 55°C cutoff</td><td>Flagged collar airflow short-circuit as #1 SimScale CFD gate</td></tr><tr><td>Field Discovery</td><td>Primary interviews: n=18 sanitation &amp; construction workers <sup class="cite">[10]</sup></td><td>Strong adoption interest; cited hi-vis sweat trap, gloves, snags &amp; cost</td><td>Added perforated hi-vis, zero-button PWM &amp; 80/20 fleet tiering</td></tr></tbody></table></div>
+<p>Candidly, our 5–7°C cooling target is currently a physics model anchored on peer-reviewed radiative-cooling baselines (3–5°C <sup class="cite">[2]</sup><sup class="cite">[3]</sup>) plus evaporative and PCM enthalpy calculations; bench calibration comes next. Our 12-month roadmap matches Section 10’s seed budget: Months 1–3 complete 50-wash optical/OMMC screening, SimScale collar CFD, and N=20 heated-plate + solar-lamp bench trials; Months 4–6 fabricate 50 pilot garments (40 Passive, 10 Active Pro), file provisional patents, and pass GB 20653 / UPF 50+ / UN38.3 certifications; Months 7–12 run a 30-worker summer A/B trial to publish verified thermal-load and productivity ROI.</p>
+        </div>
+        <div class="col-zh" data-lang="zh">
+          <div class="lang-tag lang-tag-zh">中文精译对照 · 内部审阅与路演底稿</div>
+          <p>真正靠谱的硬件很少能靠第一版图纸直接过关——我们在早期就深刻体会到了这一点。V0 构想中，我们原本打算在肩部缝上柔性光伏片，并在衣内铺设微型水冷管。但一放到真实工地场景里推演，两个设想立刻露出了破绽：工人肩扛钢管会把柔性光伏压裂，50 次工业机洗更会令其分层失效；而硅胶水冷管一弯腰就容易折扁断流，还埋下渗漏隐患。回到第一性原理后，我们果断转向 V1 干式模块化架构——把耐洗耐造的 10 片分区织物外壳，与 10 秒快拆 IP54 抽风扇和可插拔 28°C 相变冷袋彻底解耦。</p>
+<p>在花出一分钱开模打样之前，我们先在数字世界里把版型与结构磨透。我们在 Seamcult 从零绘制了 175/96A（L 号）全套 10 片工业工装纸样，一次性以 0 错误、0 警告通过几何、缝长与完整性自动审计；更有价值的是，2D 拼合自检当场抓出了前侧片与两片袖的缝向反转问题，让我们在剪布前就把返工浪费消灭在电脑里。与此同时，团队同步锁定了 14 项毫米级参数的 Fusion 360 风道罩/流道架构（2.8 mm 防卷入格栅、3.5 mm 间隔风道流体域）与 SHT40 固件状态机。</p>
+<p>最宝贵的迭代来自走到烈日下认真倾听。我们实地采访了 18 名一线市政环卫工人与建筑施工工人 <sup class="cite">[10]</sup>：大家对这件新工装表现出真切的期待，也直言不讳地说出为什么以前的降温装备总被塞进储物柜——反光马甲太闷、戴着劳保手套根本按不到开关、衣服鼓起来容易勾挂，以及施工队预算紧张。正是这些带着汗水味的一手反馈，直接催生了我们的分段镂空反光散热窗、免按键自动调速和 80/20 企业分级配发方案：</p>
+<div class="tbl-wrap"><table><thead><tr><th>验证维度</th><th>已完成工作与证据</th><th>关键指标 / 坦诚发现</th><th>驱动的工程迭代</th></tr></thead><tbody><tr><td>2D 纸样与拼合（V1）</td><td>Seamcult 绘制并审计 10 片 175/96A 工业纸样</td><td>0 错误/0 警告；成衣胸围 110.0 cm（+14 cm）；49.34 cm 立领；袖山吃势 +1.69 cm</td><td>提前捕获并修正前片/两片袖缝向反转；增设 B 区腋下插片消除磨缝</td></tr><tr><td>硬件、CFD 与固件</td><td>14 参数 Fusion 360 架构 + SHT40 闭环状态机</td><td>4010/5010 后领罩（开孔率 ≥60%）；10 秒采样；55°C 电池过温断电</td><td>将“领口负压气流短路”列为 SimScale CFD 仿真头号校验关口</td></tr><tr><td>一线实地调研</td><td>实地访谈 n=18 名市政环卫与建筑工人 <sup class="cite">[10]</sup></td><td>工人对新工装充满期待，集中吐槽反光衣闷汗、手套难按开关、勾挂与预算</td><td>落地镂空反光窗、无按键 SHT40 自动调速与 80/20 组合定价</td></tr></tbody></table></div>
+<p>我们也如实说明边界：目前 5–7°C 综合降幅属于基于同行评审辐射制冷面料基准（3–5°C <sup class="cite">[2]</sup><sup class="cite">[3]</sup>）叠加蒸发与相变焓值的工程模型估算，物理台架实测马上展开。未来 12 个月的推进计划与第 10 题预算一一对应：第 1–3 月完成 50 次水洗光学/导湿筛选、SimScale 领口 CFD 及 N=20 组 37°C 加热板+太阳灯桌面校准；第 4–6 月试制 50 件样衣（40 被动 + 10 旗舰），提交临时专利并通过 GB 20653 / UPF 50+ / UN38.3 认证；第 7–12 月开展 30 名工人夏季 A/B 实穿测试，交付真实的热负荷与工效 ROI 实证报告。</p>
+        </div>
+      </div>
+    </article>
+    
+    <article id="q6" class="sec-card">
+      <div class="sec-head">
+        <div class="sec-title-row">
+          <span class="sec-code">Q6</span>
+          <div>
+            <h2>Market <span class="zh-sub">· 目标市场与行业生态</span></h2>
+            <p class="litmus">评委暗审：是否真正理解谁使用、谁拍板、谁买单，以及自下而上能吃下多大蛋糕？</p>
+          </div>
+        </div>
+        <div class="sec-meta">
+          <span class="pill pill-gold">高权重 10%</span>
+          <span class="pill pill-ok">291 / &lt;300 words (97%)</span>
+          <button type="button" class="copy-btn" data-sec="q6">复制英文提交稿</button>
+        </div>
+      </div>
+      <div class="sec-body bilingual-grid">
+        <div class="col-en" data-lang="en">
+          <div class="lang-tag">OFFICIAL ENGLISH SUBMISSION · 可直接粘贴至 Conrad 官网</div>
+          <p>Our beachhead market is clear and immediate: mid-to-large construction contractors, municipal sanitation departments, and traffic or utility fleets operating across 35–42°C summer corridors. These 100-to-500-worker teams carry steep heatstroke liability, yet cannot justify $300+ military cooling vests. Once established there, the same lightweight platform expands naturally into gig-economy delivery fleets. When EHS directors evaluate summer PPE, three practical realities govern every purchase order: certified high-visibility and UV protection (GB 20653 / ANSI 107 / UPF 50+), 50-wash durability with zero daily maintenance headaches, and single-season payback inside four months through avoided heat downtime.</p>
+<p>To fit real fleet budgets without sacrificing protection for high-risk crews, we offer a blended 80/20 deployment per 200-worker site: 160 HELIQORA Passive shells ($38) plus 40 Active Pro kits ($98) for $10,000 upfront, paired with $2,000/year in modular PCM, fan-pod, and shell refreshes—yielding a clean $12,000 average annual contract value (ACV):</p>
+<div class="tbl-wrap"><table><thead><tr><th>Market Tier</th><th>Target Scope</th><th>Bottom-Up Calculation &amp; Source</th><th>Annual Value</th></tr></thead><tbody><tr><td>TAM</td><td>Global protective workwear</td><td>Global market valuation ($2.31B cooling fabric sub-segment, 6.8% CAGR) <sup class="cite">[5]</sup><sup class="cite">[6]</sup></td><td>$19.6 Billion</td></tr><tr><td>SAM</td><td>China &amp; U.S. Sunbelt high-heat fleets</td><td>40,000 fleets (~4% of 167.7K China NBS + 919K U.S. Census firms <sup class="cite">[12]</sup>) × $12K ACV</td><td>$480 Million</td></tr><tr class="row-highlight"><td>SOM (Yr 3)</td><td>Regional beachhead (80,000 workers)</td><td>400 enterprise accounts (1.0% of SAM) × $12,000 ACV</td><td>$4.8 Million</td></tr></tbody></table></div>
+<p>Selling in industrial PPE means serving three distinct stakeholders at once. Frontline workers are the end users who decide whether a garment gets worn or left behind; EHS directors and site managers are the buyers signing the spec; corporate PPE budgets, municipal tenders, and workers’ compensation insurers are the payers funding prevention to avoid costly claims. Supported by functional textile mills, Shenzhen brushless micro-blower OEMs, SGS/Intertek labs, and regional PPE wholesalers, HELIQORA aligns comfort for the wearer with measurable risk reduction for the buyer.</p>
+        </div>
+        <div class="col-zh" data-lang="zh">
+          <div class="lang-tag lang-tag-zh">中文精译对照 · 内部审阅与路演底稿</div>
+          <p>我们的滩头市场聚焦而迫切：常年在 35–42°C 高温带户外作业的中大型建筑承包商、市政环卫单位以及交通/电力巡检车队。这类 100–500 人规模的一线班组背负着沉重的热射病追责与停工压力，却买不起 300 美元以上的军工级降温背心；站稳这一阵地后，同一轻量化底座将顺理成章延伸至庞大的外卖骑手车队。和企业 EHS 采购负责人交流后会发现，拍板标准非常务实：高可视与防晒认证必须过硬（GB 20653 / ANSI 107 / UPF 50+），要能扛住 50 次工业水洗且零日常运维负担，并且通过减少酷暑减员在一个夏天（4 个月内）收回投入。</p>
+<p>为了让车队既不超预算、又能给最暴晒的高危岗位配足主动防护，我们按 200 人标准班组设计了“80/20 组合配发包”：160 件基础被动版（$38）搭配 40 件旗舰主动版（$98），首单 $10,000，叠加每年 $2,000 的冷袋、抽风扇替换件及外壳换新，形成清晰的 $12,000 单客户年均合约额（ACV）：</p>
+<div class="tbl-wrap"><table><thead><tr><th>市场层级</th><th>目标范围</th><th>自下而上测算逻辑与权威来源</th><th>年市场规模</th></tr></thead><tbody><tr><td>TAM</td><td>全球工业防护工装市场</td><td>全球市场权威估值（其中降温面料细分 $2.31B，CAGR 6.8%） <sup class="cite">[5]</sup><sup class="cite">[6]</sup></td><td>196 亿美元</td></tr><tr><td>SAM</td><td>中美高温带户外高危班组</td><td>40,000 家车队（仅占中国统计局 16.77 万家 + 美国普查局 91.9 万家建筑企业约 4% <sup class="cite">[12]</sup>）× $12K ACV</td><td>4.8 亿美元</td></tr><tr class="row-highlight"><td>SOM（第 3 年）</td><td>区域滩头渗透（覆盖 80,000 名工人）</td><td>400 家企业客户（占 SAM 1.0%）× $12,000 ACV</td><td>480 万美元</td></tr></tbody></table></div>
+<p>做企业劳保生意，必须同时打动三类角色：一线工人是真正决定“愿不愿意天天穿”的使用者，EHS 总监与项目经理是把关合规与效果的拍板人，而企业劳保预算、市政采购招标及希望压降工伤赔付的保险机构则是最终买单方。依托上游功能性织厂、深圳无刷微鼓风机源头厂、SGS/Intertek 权威实验室与区域劳保分销网络，HELIQORA 既用修身透气的体感留住工人，也用可量化的安全减损赢得企业订单。</p>
+        </div>
+      </div>
+    </article>
+    
+    <article id="q7" class="sec-card">
+      <div class="sec-head">
+        <div class="sec-title-row">
+          <span class="sec-code">Q7</span>
+          <div>
+            <h2>Competition <span class="zh-sub">· 竞争格局与破局定位</span></h2>
+            <p class="litmus">评委暗审：是否诚实面对强敌与自身短板？市场定位是否锋利不可替代？</p>
+          </div>
+        </div>
+        <div class="sec-meta">
+          <span class="pill pill-slate">权重 7%</span>
+          <span class="pill pill-ok">265 / &lt;300 words (88%)</span>
+          <button type="button" class="copy-btn" data-sec="q7">复制英文提交稿</button>
+        </div>
+      </div>
+      <div class="sec-body bilingual-grid">
+        <div class="col-en" data-lang="en">
+          <div class="lang-tag">OFFICIAL ENGLISH SUBMISSION · 可直接粘贴至 Conrad 官网</div>
+          <p>In the field, HELIQORA competes head-to-head with established waist-fan jackets (Makita, Kuchofuku), phase-change ice vests (Techniche, Glacier Tek), wearable Peltier neck coolers (Sony Reon Pocket), and the stubborn default of standard cotton hi-vis uniforms:</p>
+<div class="tbl-wrap"><table><thead><tr><th>Comparison</th><th>HELIQORA (Passive / Active Pro)</th><th>Makita / Kuchofuku Fan Jacket</th><th>Techniche PCM Ice Vest</th><th>Standard Cotton Hi-Vis</th></tr></thead><tbody><tr><td>Unit Price</td><td>$38 / $98</td><td>$140–$220 (with battery kit)</td><td>$160–$320</td><td>$12–$20</td></tr><tr><td>≥38°C Sun Cooling</td><td>3–5°C / 5–7°C target; ≥8h</td><td>Blows hot ambient air; inflates</td><td>1.5–2h before melt saturation</td><td>0°C (traps sweat &gt;85% RH)</td></tr><tr><td>Ergonomics &amp; Safety</td><td>Slim anti-snag; 10s wash; alert</td><td>Ballooning snag risk; no alert</td><td>1.8–2.5 kg heavy; freezer needed</td><td>Zero heatstroke warning</td></tr><tr><td>Key Trade-off</td><td>New brand; certs underway</td><td>Fails in dry glare; no IR shield</td><td>Heavy; short cooling window</td><td>High heatstroke liability</td></tr></tbody></table></div>
+<p>Wearable Peltier neck coolers ($150–$200) also fall short for heavy labor: low thermoelectric efficiency (COP &lt; 0.6) rejects waste heat right at the collar and cools less than 3% of torso skin.</p>
+<p>We are equally candid about where we start behind. First, as a new entrant, we do not yet hold the brand trust conservative EHS buyers place in legacy suppliers. Second, earning textile, hi-vis, and battery certifications takes real lead time. We close both gaps pragmatically—offering low-risk 80/20 paid summer pilots, accredited SGS/GB/ANSI lab test reports, and proven industrial micro-blowers (Delta/Sunon) so customers never gamble on motor reliability.</p>
+<p><strong>Our Positioning</strong>: For construction, municipal, and utility fleets tired of choosing between heavy two-hour ice vests and ballooning hot-air fan jackets, HELIQORA is the only first-principles modular workwear system uniting fail-safe passive radiative cooling, slim negative-pressure moisture extraction, and automated heatstroke alerts at a fleet-wide price.</p>
+        </div>
+        <div class="col-zh" data-lang="zh">
+          <div class="lang-tag lang-tag-zh">中文精译对照 · 内部审阅与路演底稿</div>
+          <p>走上真实作业面，HELIQORA 正面对垒四类竞品：成熟的腰挂正压风扇服（牧田 Makita / 空调服 Kuchofuku）、相变冰背心（Techniche / Glacier Tek）、半导体挂脖制冷器（Sony Reon Pocket），以及最顽固的“老习惯”——普通纯棉反光工装：</p>
+<div class="tbl-wrap"><table><thead><tr><th>对比维度</th><th>HELIQORA（被动版 / 旗舰版）</th><th>Makita / Kuchofuku 风扇服</th><th>Techniche 相变冰背心</th><th>普通纯棉反光工装（现状）</th></tr></thead><tbody><tr class="row-highlight"><td>单件售价</td><td>$38 / $98</td><td>$140–$220（含电池套件）</td><td>$160–$320</td><td>$12–$20</td></tr><tr><td>38°C+ 烈日降温</td><td>目标 3–5°C / 5–7°C；续航 ≥8h</td><td>高温向内吹热风；衣身鼓胀</td><td>1.5–2 小时即融化饱和</td><td>0°C（闷汗湿度 &gt;85% RH）</td></tr><tr><td>人机安全与洗护</td><td>修身防勾挂；10 秒快拆；热预警</td><td>鼓胀易勾脚手架；无预警</td><td>重达 1.8–2.5 kg；需冰箱回充</td><td>零热射病监测</td></tr><tr><td>核心短板</td><td>新品牌；第三方认证推进中</td><td>干热暴晒下失效；无辐射隔热</td><td>笨重且有效降温窗口太短</td><td>极高热射病停工与追责风险</td></tr></tbody></table></div>
+<p>而市面上 $150–$200 的半导体挂脖制冷器同样经不起重体力户外作业的考验：热电制冷能效偏低（COP &lt; 0.6），在颈部局部排出的废热反而加重闷热，且作用面积不到躯干皮肤的 3%。</p>
+<p>我们同样坦诚面对自己的起步短板：作为新品牌，我们尚缺少老牌劳保厂商在保守 EHS 买家心中的信任背书；同时，纺织、高可视反光与电池认证也需要扎实的检测周期。我们选择用最务实的方式补齐短板——推出低门槛的 80/20 付费夏季试点，主动交付 SGS/GB/ANSI 第三方检测报告，并直接选用台达/建准成熟工业级微鼓风机，让客户无需为电机可靠性担惊受怕。</p>
+<p><strong>市场定位</strong>：面向厌倦了在“两小时化水的笨重冰背心”与“鼓胀吹热风的勾挂风扇服”之间勉强妥协的建筑、环卫与电力车队，HELIQORA 是唯一从第一性原理出发的模块化降温工装——以全员可配发的价格，同时交付断电不失效的被动辐射制冷、修身微负压抽湿与主动热射病预警。</p>
+        </div>
+      </div>
+    </article>
+    
+    <article id="q8" class="sec-card">
+      <div class="sec-head">
+        <div class="sec-title-row">
+          <span class="sec-code">Q8</span>
+          <div>
+            <h2>Go-to-Market <span class="zh-sub">· 滩头切入与增长飞轮</span></h2>
+            <p class="litmus">评委暗审：第一批愿意为新产品买单的种子客户是谁？怎么低成本触达？</p>
+          </div>
+        </div>
+        <div class="sec-meta">
+          <span class="pill pill-slate">权重 6%</span>
+          <span class="pill pill-ok">128 / &lt;150 words (85%)</span>
+          <button type="button" class="copy-btn" data-sec="q8">复制英文提交稿</button>
+        </div>
+      </div>
+      <div class="sec-body bilingual-grid">
+        <div class="col-en" data-lang="en">
+          <div class="lang-tag">OFFICIAL ENGLISH SUBMISSION · 可直接粘贴至 Conrad 官网</div>
+          <p>Our first paying customers will be regional Tier-2 construction subcontractors and municipal sanitation depots (100–300 workers per site) across subtropical summer corridors—teams with short one-to-two-person decision chains and immediate summer heat-liability pressure.</p>
+<p>Because each account represents a $12,000 ACV, we skip noisy consumer social ads and go straight to consultative B2B sales paired with regional PPE wholesalers. Side-by-side infrared thermal-camera demos at EHS expos let safety directors see the surface cooling difference in seconds, while subsidized 30-worker summer A/B pilots turn curiosity into proof—keeping blended customer acquisition cost (CAC) below $1,200 per fleet (10:1 first-year revenue-to-CAC; 5.5x gross-profit payback).</p>
+<p>Published thermal-load and productivity case studies from our first 5–10 regional pilots become our strongest sales engine, opening national PPE catalogs, municipal tenders, and utility contracts in Years 2–3.</p>
+        </div>
+        <div class="col-zh" data-lang="zh">
+          <div class="lang-tag lang-tag-zh">中文精译对照 · 内部审阅与路演底稿</div>
+          <p>我们的首批种子客户非常明确：高温带区域的二级建筑分包商与市政环卫站（单点 100–300 人）。这类车队面临迫在眉睫的酷暑停工与安全追责，且采购链条短平快，通常安全总监与运营经理一两个人就能敲定试点。</p>
+<p>匹配 $12,000 的企业年均合约额（ACV），我们果断避开低效的 C 端社媒投流，采取“B2B 顾问式直销 + 区域劳保批发商协同分销”打法。在 EHS 安全展会上，一台红外热像仪现场对比实测几秒钟就能让安全总监亲眼看到表面温差；配合 30 人夏季 A/B 试点包把兴趣转化为实证，将单客获客成本（CAC）稳控在 $1,200 以内（首年收入/CAC 达 10:1，毛利回报 5.5 倍）。</p>
+<p>首批 5–10 家试点跑出来的第三方热负荷与工效 ROI 案例，将成为最具说服力的敲门砖，顺势在第 2–3 年撬动全国劳保集采目录、市政环卫招标与电力框架协议。</p>
+        </div>
+      </div>
+    </article>
+    
+    <article id="q9" class="sec-card">
+      <div class="sec-head">
+        <div class="sec-title-row">
+          <span class="sec-code">Q9</span>
+          <div>
+            <h2>Business Model <span class="zh-sub">· 自我造血的商业引擎与单品账</span></h2>
+            <p class="litmus">评委暗审：每卖一件到底能不能赚钱？算术是否严谨、隐性成本有没有漏项？</p>
+          </div>
+        </div>
+        <div class="sec-meta">
+          <span class="pill pill-gold">高权重 10%</span>
+          <span class="pill pill-ok">257 / &lt;300 words (86%)</span>
+          <button type="button" class="copy-btn" data-sec="q9">复制英文提交稿</button>
+        </div>
+      </div>
+      <div class="sec-body bilingual-grid">
+        <div class="col-en" data-lang="en">
+          <div class="lang-tag">OFFICIAL ENGLISH SUBMISSION · 可直接粘贴至 Conrad 官网</div>
+          <p>Protecting workers long-term only works if the business funds itself. HELIQORA pairs upfront B2B fleet deployments—80% Passive shells ($38) and 20% Active Pro flagship kits ($98)—with recurring modular refreshes ($10/worker/year across replacement 28°C PCM packs, IP54 fan pods, and Year-2 shells). Priced 45% below $180 competing fan or ice gear, a $10,000 initial 200-worker order pays for itself in one summer simply by preventing a single $10,000 heatstroke incident.</p>
+<div class="tbl-wrap"><table><thead><tr><th>Active Pro Unit COGS / BOM</th><th>Pilot (100u)</th><th>Scale (1,000+u)</th><th>Scale Cost-Down Driver</th></tr></thead><tbody><tr><td>Zoned A/B Fabrics, 3D Spacer, Hi-Vis &amp; Cut-Sew</td><td>$22.00</td><td>$15.50</td><td>Mill-direct rolls &amp; volume CMT</td></tr><tr><td>Dual IP54 4010/5010 Blowers, 55°C Battery &amp; 3× PCM</td><td>$30.00</td><td>$21.50</td><td>Shenzhen OEM tiers + mold amortization</td></tr><tr><td>SHT40 Sensor, MCU, PWM &amp; Haptic Alert PCB</td><td>$4.00</td><td>$2.50</td><td>Automated SMT + conformal coating</td></tr><tr><td>Packaging, QC, Freight &amp; Warranty Reserve</td><td>$6.00</td><td>$4.50</td><td>Bulk B2B carton fulfillment</td></tr><tr class="row-highlight"><td>Total Active Pro Unit COGS</td><td>$62.00</td><td>$44.00</td><td>-29.0% scale cost reduction</td></tr><tr class="row-highlight"><td>Price / Gross Margin (Active Pro)</td><td>$98 / 36.7%</td><td>$98 / 55.1%</td><td>Margin expands: $36.00 → $54.00</td></tr></tbody></table></div>
+<p>On our Passive Base SKU ($38), unit COGS improves from $23.00 in pilot runs to $16.00 at scale (57.9% gross margin, $22.00 contribution). Across the 80/20 fleet mix, weighted scale contribution margin reaches $28.40 per garment (0.8×$22 + 0.2×$54; ~56.8% blended gross margin). Annual fixed operating expenses—R&amp;D, certifications, IP, and B2B sales—total $108,000, while 40% B2B upfront deposits bridge mill and OEM payment cycles across 30-day invoicing. Break-even arrives at 3,803 blended garments (~19 enterprise fleets) in Year 2, scaling cleanly from 10 pilot fleets ($120K Year 1) to 60 fleets ($720K Year 2) and 400 fleets ($4.8M Year 3 SOM).</p>
+        </div>
+        <div class="col-zh" data-lang="zh">
+          <div class="lang-tag lang-tag-zh">中文精译对照 · 内部审阅与路演底稿</div>
+          <p>一份好的使命，只有建立在健康造血的商业引擎上，才能真正长久地守护一线工人。HELIQORA 采用“企业首单组合配发（80% 基础被动版 $38 + 20% 旗舰主动版 $98）+ 年度模块化复购（均摊 $10/人/年，覆盖 28°C 冷袋、IP54 抽风扇替换件及次年外壳换新）”的双轮收入模型。整套定价较 $180 级竞品风扇服或冰背心低出 45%；对一支 200 人施工队来说，哪怕只避免 1 起 $10,000 级热射病停工医疗事故，就能在一个夏天把 $10,000 首单投入全部赚回。</p>
+<div class="tbl-wrap"><table><thead><tr><th>旗舰版（Active Pro）单件成本拆解</th><th>试产（100 件）</th><th>量产（1,000+ 件）</th><th>规模降本路径</th></tr></thead><tbody><tr><td>A/B 分区面料、3D 间隔网布、反光条与成衣车缝</td><td>$22.00</td><td>$15.50</td><td>织厂直采卷料 + 规模化加工</td></tr><tr><td>双 IP54 4010/5010 鼓风机、55°C 电池与 3 组 PCM</td><td>$30.00</td><td>$21.50</td><td>深圳源头厂阶梯价 + 模具摊销</td></tr><tr><td>SHT40 传感器、MCU、PWM 与震动预警三防 PCB</td><td>$4.00</td><td>$2.50</td><td>贴片自动化 + 批量三防涂覆</td></tr><tr><td>包装、质检、B2B 物流与售后备件预提</td><td>$6.00</td><td>$4.50</td><td>整箱直发工地仓摊薄运费</td></tr><tr class="row-highlight"><td>旗舰版单件总 COGS</td><td>$62.00</td><td>$44.00</td><td>规模降本 -29.0%</td></tr><tr class="row-highlight"><td>售价 / 毛利率（旗舰版）</td><td>$98 / 36.7%</td><td>$98 / 55.1%</td><td>单件毛利：$36.00 → $54.00</td></tr></tbody></table></div>
+<p>基础被动版（售价 $38）单件成本同样从试产 $23.00 降至量产 $16.00（毛利率 57.9%，单件毛利 $22.00）。按 80/20 企业组合加权，量产综合单件贡献毛利达 <strong>$28.40/件</strong>（0.8×$22 + 0.2×$54；综合毛利率约 56.8%）。年度固定运营开支（研发、认证、专利与 B2B 销售）共计 <strong>$108,000/年</strong>，并借助 40% 企业首付款平滑织厂与代工的 30 天账期。按此测算，售出 <strong>3,803 件成衣</strong>（约 <strong>19 家企业车队</strong>）即可在第 2 年跨越盈亏平衡，三年营收稳健爬坡：第 1 年 10 家试点（$120K）→ 第 2 年 60 家盈利（$720K）→ 第 3 年 400 家（$4.8M，与 Q6 SOM 精确咬合）。</p>
+        </div>
+      </div>
+    </article>
+    
+    <article id="q10" class="sec-card">
+      <div class="sec-head">
+        <div class="sec-title-row">
+          <span class="sec-code">Q10</span>
+          <div>
+            <h2>Fundraising <span class="zh-sub">· 务实融资与里程碑解锁</span></h2>
+            <p class="litmus">评委暗审：要的钱是否符合早期阶段？每一美元是否对应 Q5 里程碑？</p>
+          </div>
+        </div>
+        <div class="sec-meta">
+          <span class="pill pill-slate">权重 4%</span>
+          <span class="pill pill-ok">127 / &lt;150 words (85%)</span>
+          <button type="button" class="copy-btn" data-sec="q10">复制英文提交稿</button>
+        </div>
+      </div>
+      <div class="sec-body bilingual-grid">
+        <div class="col-en" data-lang="en">
+          <div class="lang-tag">OFFICIAL ENGLISH SUBMISSION · 可直接粘贴至 Conrad 官网</div>
+          <p>To execute our 12-month validation and certification roadmap, we are seeking <strong>$45,000 in current-round seed funding</strong>, allocated across four milestone-linked tranches:</p>
+<div class="tbl-wrap"><table><thead><tr><th>Use of Funds ($45,000 Current Round)</th><th>Amount</th><th>Share</th><th>Q5 Milestone Unlocked</th></tr></thead><tbody><tr><td>Fabric Sourcing, Shroud Tooling &amp; 50u Pilot Batch</td><td>$18,000</td><td>40%</td><td>M2: 40 Passive + 10 Active Pro units</td></tr><tr><td>50-Wash/CFD Tests, Safety Certs &amp; Patent</td><td>$13,500</td><td>30%</td><td>M1–M2: GB 20653/UPF/UN38.3 + IP</td></tr><tr><td>30-Worker Summer Trial &amp; EHS Demos</td><td>$9,000</td><td>20%</td><td>M3: Verified heat-ROI case studies</td></tr><tr><td>Supply-Chain &amp; Certification Contingency</td><td>$4,500</td><td>10%</td><td>Lab re-test &amp; mold tweak buffer</td></tr></tbody></table></div>
+<p>To avoid early dilution, we will fund this <strong>$45,000</strong> round primarily through non-dilutive Conrad Challenge awards, university/climate-health grants, and paid pilot deposits. Once our 30-worker summer trial proves repeatable ROI, we will raise a <strong>$200,000 follow-on pre-seed round</strong> from climate-tech angels to launch 1,000-unit scale production.</p>
+        </div>
+        <div class="col-zh" data-lang="zh">
+          <div class="lang-tag lang-tag-zh">中文精译对照 · 内部审阅与路演底稿</div>
+          <p>为扎实推进未来 12 个月的实验验证、安全认证与首批试产，<strong>本轮我们的明确融资目标为 $45,000 种子启动资金</strong>，按四大模块与 Q5 里程碑一一锁死：</p>
+<div class="tbl-wrap"><table><thead><tr><th>本轮资金用途（$45,000 种子轮）</th><th>金额</th><th>占比</th><th>对应解锁 Q5 里程碑</th></tr></thead><tbody><tr><td>面料寻源、风道罩模具与 50 件试产批次</td><td>$18,000</td><td>40%</td><td>M2：交付 40 件被动 + 10 件旗舰试产样衣</td></tr><tr><td>50 次水洗/CFD 实验、安全认证与临时专利</td><td>$13,500</td><td>30%</td><td>M1–M2：过 GB 20653/UPF/UN38.3 + 临时专利</td></tr><tr><td>30 名工人夏季 A/B 实穿测试与 EHS 演示</td><td>$9,000</td><td>20%</td><td>M3：发布第三方核验热负荷与工效 ROI 报告</td></tr><tr><td>供应链与复测预备金</td><td>$4,500</td><td>10%</td><td>覆盖检测复测与模具微调风险缓冲</td></tr></tbody></table></div>
+<p>为避免在认证前过早稀释股权，本轮 <strong>$45,000</strong> 将优先通过非稀释性渠道筹集——包括 Conrad Challenge 竞赛奖金、高校/气候健康创新资助及首批企业试点预付款；待 30 名工人夏季实地测试验证可复制 ROI 后，再启动下一轮 <strong>$200,000 Pre-Seed 股权融资</strong>（面向气候科技与 EHS 影响力天使投资人），正式开启千件级规模量产。</p>
+        </div>
+      </div>
+    </article>
+    
+
+      <!-- References -->
+      <article id="refs" class="sec-card">
+        <div class="sec-head">
+          <div class="sec-title-row">
+            <span class="sec-code">REF</span>
+            <div>
+              <h2>References <span class="zh-sub">· 权威参考文献列表（APA/IEEE 统一编号）</span></h2>
+              <p class="litmus">评委暗审：正文中每一个数据是否权威、可追溯、与文末编号 [1]–[13] 一一对应？</p>
+            </div>
+          </div>
+          <div class="sec-meta">
+            <span class="pill pill-slate">权重 3%</span>
+            <span class="pill pill-ok">13 条权威来源（WMO / ILO / Science / OSHA / Patents / NBS）</span>
+            <button type="button" class="copy-btn" id="copyRefsBtn">复制参考文献</button>
+          </div>
+        </div>
+        <div class="sec-body">
+          <ul class="ref-list">
+            <li>[1] International Labour Organization (ILO). (2024). Heat at work: Implications for safety and health — A global review of the science, policy and practice. Geneva: ILO. https://www.ilo.org/publications/heat-work-implications-safety-and-health</li>
+<li>[2] Zeng, S., Pian, S., Su, M., Wang, Z., Wu, M., Liu, X., ... Tao, G. (2021). Hierarchical-morphology metafabric for scalable passive daytime radiative cooling. Science, 373(6555), 692–696. https://doi.org/10.1126/science.abi5484</li>
+<li>[3] The Hong Kong Polytechnic University (PolyU). (2025, September 15). PolyU scholars pioneer smart and sustainable personal cooling technologies (Omni-Cool-Dry™). https://www.polyu.edu.hk/sc/media/media-releases/2025/0915_polyu-scholars-pioneer-smart-and-sustainable-personal-cooling-technologies/</li>
+<li>[4] Textile Leader (纺织导报). (2024). Thermoregulation mechanism and innovation of bidirectional phase-change coaxial fibers (Qingdao University of Science and Technology PEG/PVA research). https://www.texleader.com.cn/article-34836.html</li>
+<li>[5] Vantage Market Research. (2025). Protective Workwear Market Size, Share &amp; Trends Analysis Report (Global Valuation $19.6B in 2025).</li>
+<li>[6] Fortune Business Insights &amp; Grand View Research. (2025). Cooling Fabrics Market Size, Share &amp; Industry Analysis ($2.0B–$2.31B in 2025, 6.8% CAGR).</li>
+<li>[7] U.S. Occupational Safety and Health Administration (OSHA). (2024). Heat Injury and Illness Prevention in Outdoor and Indoor Work Settings — Notice of Proposed Rulemaking (29 CFR 1910.148). U.S. Department of Labor.</li>
+<li>[8] State Administration for Market Regulation (SAMR, China). (2020). GB 20653-2020 Protective clothing — Occupational high-visibility warning clothing; GB 8965.1-2020 Flame-retardant clothing; GB/T 18830-2009 Textiles — Solar UV protective properties (UPF 50+).</li>
+<li>[9] United Nations. (2024). The Sustainable Development Goals Report 2024: SDG 3 (Good Health and Well-Being), SDG 8 (Decent Work and Economic Growth), SDG 12 (Responsible Consumption and Production), and SDG 13 (Climate Action). https://unstats.un.org/sdgs/report/2024/</li>
+<li>[10] Team HELIQORA. (2026). Primary Field Discovery Interviews (n = 18 municipal sanitation and construction workers) &amp; Engineering Validation Log (Seamcult 10-Piece 175/96A Pattern Audit). Conducted by Team HELIQORA, 2026.</li>
+<li>[11] Ichigaya, H. (2006 / 2026). Cooling cloths (US7120938B2) &amp; Garment body for fan-equipped garment (US12285060B2). Kuchofuku Co., Ltd. / SFT Laboratory. Google Patents prior-art search.</li>
+<li>[12] National Bureau of Statistics of China (NBS). (2025). Number of Qualified Construction Enterprises (~167,731); U.S. Census Bureau &amp; Bureau of Labor Statistics (BLS). (2024–2025). County Business Patterns — Construction Establishments (~919,000+).</li>
+<li>[13] World Meteorological Organization (WMO) &amp; NOAA Climate Prediction Center. (2024–2026). State of the Global Climate &amp; El Niño/Southern Oscillation (ENSO) Diagnostic Advisories: escalating super-El Niño warming risks and extreme 40°C+ heatwave intensification.</li>
+          </ul>
+        </div>
+      </article>
+    </main>
+  </div>
+  </div><!-- end #view-brief -->
+
+  <!-- VIEW 2: 5-MINUTE PRODUCT VIDEO 7-ACT SCRIPT & STORYBOARD -->
+  <div id="view-video" class="app-view hidden">
+    <section class="v-hero-bar">
+      <div class="hero-inner">
+        <div>
+          <div class="hero-badges">
+            <span class="h-badge gold">5-MINUTE PRODUCT VIDEO · 7-ACT ENGINEERING FRAMEWORK</span>
+            <span class="h-badge">HARDWARE + THERMAL HYBRID</span>
+            <span class="h-badge">ZERO HYPE · HONEST FOOTAGE TAGS</span>
+          </div>
+          <h2>HELIQORA 5 分钟产品视频 · 7 幕无死角分镜与双语提词脚本</h2>
+          <p>严格遵循 Conrad Challenge 7 幕工程分镜标准与 4 条录制红线，与商业计划书 Q1–Q10 数据 100% 咬合；全片 <strong>613 词</strong>，在标准 130 wpm 语速下约 <strong>4:43 / 5:00</strong>（安全留白 17 秒），五位队员按真实分工轮流自然出镜。</p>
+        </div>
+        <div class="v-meter-box">
+          <div class="v-meter-top">
+            <div>
+              <div class="kpi-label">预估英文口播总时长（严格 &lt; 5:00）</div>
+              <div id="vTotalTimeDisplay" class="v-time-big">4:43 <span style="font-size:13px;color:#94A3B8">/ 5:00</span></div>
+            </div>
+            <div>
+              <label for="vWpmSelect" class="kpi-label" style="display:block;margin-bottom:4px;">演练语速调节</label>
+              <select id="vWpmSelect" class="v-wpm-select">
+                <option value="120">120 wpm（沉稳偏慢）</option>
+                <option value="130" selected>130 wpm（推荐标准）</option>
+                <option value="140">140 wpm（紧凑偏快）</option>
+              </select>
+            </div>
+          </div>
+          <div class="v-progress"><div id="vProgressFill" class="v-progress-fill" style="width:94.3%"></div></div>
+          <div class="v-wpm-row">
+            <span id="vTotalWordsSummary">总词数：613 English words · 7 幕均在目标区间</span>
+            <span id="vBufferTag" style="color:#34D399;font-weight:700;">留白 17s · 安全绿区</span>
+          </div>
+          <div class="v-actions-row">
+            <button type="button" class="action-btn primary" id="copyVideoEnBtn">一键复制 7 幕英文口播</button>
+            <button type="button" class="action-btn" id="copyVideoMdBtn">复制完整分镜 (.md)</button>
+            <button type="button" class="action-btn" id="downloadVideoMdBtn">导出视频脚本 .md</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="shell">
+      <aside class="sidebar">
+        <div class="side-panel">
+          <div class="side-title"><span>7 幕时间轴导航</span><span id="vSideTotalBadge">4:43</span></div>
+          <a href="#v-act1" class="nav-link"><span class="nav-code">ACT 1</span><span class="nav-name">最强厄尔尼诺预警与痛点切入</span><span class="nav-wc v-sec-badge" data-act="act1">26s</span></a><a href="#v-act2" class="nav-link"><span class="nav-code">ACT 2</span><span class="nav-name">第一性原理与核心矛盾</span><span class="nav-wc v-sec-badge" data-act="act2">33s</span></a><a href="#v-act3" class="nav-link"><span class="nav-code">ACT 3</span><span class="nav-name">科学原理与 TRIZ 创新破局</span><span class="nav-wc v-sec-badge" data-act="act3">66s</span></a><a href="#v-act4" class="nav-link"><span class="nav-code">ACT 4</span><span class="nav-name">工程设计 + 用户 3 步使用流程</span><span class="nav-wc v-sec-badge" data-act="act4">60s</span></a><a href="#v-act5" class="nav-link"><span class="nav-code">ACT 5</span><span class="nav-name">验证迭代（审计 + 调研）与量化对标</span><span class="nav-wc v-sec-badge" data-act="act5">52s</span></a><a href="#v-act6" class="nav-link"><span class="nav-code">ACT 6</span><span class="nav-name">安全/环保边界与已知局限</span><span class="nav-wc v-sec-badge" data-act="act6">26s</span></a><a href="#v-act7" class="nav-link"><span class="nav-code">ACT 7</span><span class="nav-name">研发路线图与团队收尾</span><span class="nav-wc v-sec-badge" data-act="act7">20s</span></a>
+          <a href="#" id="sideBackBrief" class="nav-link" style="margin-top:6px;background:#F1F5F9;color:#0F172A;font-weight:700;"><span class="nav-code">←</span><span class="nav-name">返回商业计划书 Q1–Q10</span></a>
+        </div>
+
+        <div class="v-standards-card">
+          <h4>录制 4 条硬标准（Conrad 评委红线）</h4>
+          <ol>
+            <li><strong>总时长 4:25–4:45</strong>，留足 15–20 秒片头片尾与换气缓冲，绝不踩 5:00 红线。</li>
+            <li><strong>诚实标注素材属性</strong>：图纸写 <code>2D Pattern Audit</code>，模型写 <code>CAD Concept</code>，待测台架写 <code>Planned Bench Test</code>，严禁冒充实拍。</li>
+            <li><strong>零浮夸词</strong>：全文已程序校验，彻底剔除 revolutionary / game-changing / disruptive，全凭物理、取舍与对标说话。</li>
+            <li><strong>每 8–12 秒切画面</strong>，全程烧录高对比度英文字幕。</li>
+          </ol>
+        </div>
+
+        <div class="v-roster-card">
+          <div class="side-title" style="padding-bottom:8px;margin-bottom:6px;"><span>5 人出镜轮换分配</span><span>全员出镜</span></div>
+          <div class="v-roster-row"><strong>Ziqing Yang（队长）</strong><span class="mono-sub">ACT 1·2·3上</span></div>
+          <div class="v-roster-row"><strong>Xingyu Chen</strong><span class="mono-sub">ACT 3下·4中</span></div>
+          <div class="v-roster-row"><strong>Zixu Wang</strong><span class="mono-sub">ACT 4上·5上</span></div>
+          <div class="v-roster-row"><strong>Miduo Dai</strong><span class="mono-sub">ACT 4下·6</span></div>
+          <div class="v-roster-row"><strong>Yicheng Feng</strong><span class="mono-sub">ACT 5下·7+全队</span></div>
+        </div>
+      </aside>
+
+      <main class="content">
+        <!-- 7-Act Storyboard Summary Table -->
+        <section class="locks-panel">
+          <h3>7 幕 4:43 完整分镜总览表（点击任意行跳转该幕精编）</h3>
+          <p class="sub">每一幕的时间、出镜队员、核心画面与诚实素材标注一目了然，可直接用于排练分工与后期剪辑时间线。</p>
+          <div class="tbl-wrap" style="margin:0;">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:110px;">幕次 / 时间</th>
+                  <th style="width:170px;">模块主题</th>
+                  <th style="width:140px;">出镜队员</th>
+                  <th>核心画面与素材安排</th>
+                  <th style="width:130px;">词数 / 预计时长</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="v-overview-row" data-jump="v-act1"><td><strong>ACT 1</strong><div class="mono-sub">0:00 – 0:25</div></td><td><strong>最强厄尔尼诺预警与痛点切入</strong><div class="mute-sub">Incoming Super El Niño &amp; Grounded Entry</div></td><td><span class="speaker-pill">Ziqing Yang</span></td><td>0:00–0:08：WMO / NOAA 太平洋海温升温预警与超级厄尔尼诺热浪地图速切，立刻硬切至烈日下高架桥钢筋工/环卫工人汗湿作业的纪实镜头 / 0:08–0:17：叠出 ILO 2024 职业高温伤亡数据与团队访谈 18 名一线环卫/建筑工人纪实卡片 / 0:17–0:25：队长 Ziqing Yang 自然出镜，手持 HELIQORA 分区图纸引出项目名</td><td><span class="mono-sub v-row-stat" data-act="act1">56 words · 26s</span></td></tr><tr class="v-overview-row" data-jump="v-act2"><td><strong>ACT 2</strong><div class="mono-sub">0:25 – 0:55</div></td><td><strong>第一性原理与核心矛盾</strong><div class="mute-sub">First Principles &amp; Core Contradiction</div></td><td><span class="speaker-pill">Ziqing Yang</span></td><td>0:25–0:40：左右分屏展示现有主流方案短板——红字标出腰挂风扇服“38°C+ 吹热风 + 鼓胀勾挂”与冰背心“2 kg 重 + 2h 融化失效” / 0:40–0:55：极简白板动态推演热平衡方程 Q_net = Q_solar + Q_metabolic − Q_rad − Q_evap，高亮 2.4 MJ/kg 汗液蒸发潜热</td><td><span class="mono-sub v-row-stat" data-act="act2">71 words · 33s</span></td></tr><tr class="v-overview-row" data-jump="v-act3"><td><strong>ACT 3</strong><div class="mono-sub">0:55 – 1:55</div></td><td><strong>科学原理与 TRIZ 创新破局</strong><div class="mute-sub">Scientific Mechanism &amp; TRIZ Breakthrough</div></td><td><span class="speaker-pill">Ziqing Yang / Xingyu Chen</span></td><td>0:55–1:12：太阳光谱反射（≥85–90%）与 8–13 μm 大气红外窗口散热动态剖面图（Physics Diagram） / 1:12–1:32：弹出 TRIZ #13 卡片：对比箭头反转——从“腰部正压吹入”反转为“后领微负压沿 3.5 mm 脊柱蜂窝风道向外抽湿” / 1:32–1:55：弹出 TRIZ #1（A/B/C 分区 + 10 秒快拆）与 TRIZ #15（SHT40 采样 → 无级 PWM → 20 分钟震动预警）Input→Process→Output 闭环动画</td><td><span class="mono-sub v-row-stat" data-act="act3">142 words · 66s</span></td></tr><tr class="v-overview-row" data-jump="v-act4"><td><strong>ACT 4</strong><div class="mono-sub">1:55 – 2:55</div></td><td><strong>工程设计 + 用户 3 步使用流程</strong><div class="mute-sub">Engineering Architecture &amp; 3-Step Worker Workflow</div></td><td><span class="speaker-pill">Zixu Wang / Xingyu Chen / Miduo Dai</span></td><td>1:55–2:12：展示 Seamcult 175/96A 10 片工业纸样总图与 A/B 分区标注（2D Pattern Audit），特写腋下 B 区插片与镂空反光条 / 2:12–2:28：展示 Fusion 360 后领 4010/5010 风道罩剖面（2.8 mm 防卷入格栅、10 秒 IP54 卡扣），并交代 V0→V1 放弃光伏/水冷管的工程取舍 / 2:28–2:42：分色块高亮三模块电路框图（55°C 过温断电电池 → SHT40/MCU 主控 → PWM/震动预警三防 PCB，总功耗 ~1.8 W） / 2:42–2:55：工人 3 步日常使用分镜图（① 上班 10 秒扣入风道与电池 ② 作业全程免按键自动调速预警 ③ 下班 10 秒拆下直接丢进洗衣机）</td><td><span class="mono-sub v-row-stat" data-act="act4">130 words · 60s</span></td></tr><tr class="v-overview-row" data-jump="v-act5"><td><strong>ACT 5</strong><div class="mono-sub">2:55 – 3:50</div></td><td><strong>验证迭代（审计 + 调研）与量化对标</strong><div class="mute-sub">Iterative Verification, Field Discovery &amp; Benchmark</div></td><td><span class="speaker-pill">Zixu Wang / Yicheng Feng</span></td><td>2:55–3:14：左右对比 Seamcult 2D 拼合自检视图（02_body_assembly / 03_sleeve_assembly）——高亮提前捕获并修复的前片/两片袖缝向反转与 0 Error / 0 Warning 审计通过绿标 / 3:14–3:34：展示 n = 18 名环卫与建筑工人一手访谈洞察卡 → 直接映射到“镂空反光 + 无按键自动调速 + 80/20 组合配发”三项改动，并诚实标注下一阶段 SimScale CFD 与 37°C 加热板实测台架 / 3:34–3:50：弹出清晰 3 行量化对标表（HELIQORA $38/$98 vs. Makita/Kuchofuku $140–220 vs. Techniche 冰背心 $160–320）</td><td><span class="mono-sub v-row-stat" data-act="act5">113 words · 52s</span></td></tr><tr class="v-overview-row" data-jump="v-act6"><td><strong>ACT 6</strong><div class="mono-sub">3:50 – 4:20</div></td><td><strong>安全/环保边界与已知局限</strong><div class="mute-sub">Safety, Sustainability &amp; Candid Limitation</div></td><td><span class="speaker-pill">Miduo Dai</span></td><td>3:50–4:06：四宫格安全合规与 UN SDG 对齐图（断电 3–5°C 失效安全 / 55°C 过温断电 + IP54 / PFAS-Free 无氟模块化耐用 / 呼应联合国 SDG 3·8·12·13） / 4:06–4:20：简洁标注 1 项当前坦诚局限（5–7°C 为文献基准叠加模型值，且后领负压气流短路风险是 CFD 头号校验项）</td><td><span class="mono-sub v-row-stat" data-act="act6">57 words · 26s</span></td></tr><tr class="v-overview-row" data-jump="v-act7"><td><strong>ACT 7</strong><div class="mono-sub">4:20 – 4:45</div></td><td><strong>研发路线图与团队收尾</strong><div class="mute-sub">12-Month Roadmap &amp; 5-Member Team Sign-Off</div></td><td><span class="speaker-pill">Yicheng Feng / Full Team</span></td><td>4:20–4:32：三节点工程路线图动画（M1：50 次水洗 + CFD + 加热板实测 → M2：50 件样衣 + GB/UPF/UN38.3 认证 → M3：30 名工人夏季 A/B 实穿测试） / 4:32–4:45：5 位队员（Ziqing Yang, Zixu Wang, Xingyu Chen, Miduo Dai, Yicheng Feng）手持纸样与模型自然同框致谢，定格 HELIQORA Logo</td><td><span class="mono-sub v-row-stat" data-act="act7">44 words · 20s</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 7 Act Cards -->
+        
+    <article id="v-act1" class="sec-card">
+      <div class="sec-head">
+        <div class="sec-title-row">
+          <span class="sec-code v-code">ACT 1</span>
+          <div>
+            <h2>最强厄尔尼诺预警与痛点切入 <span class="zh-sub">· Incoming Super El Niño &amp; Grounded Entry</span></h2>
+            <p class="litmus">本幕目标：用 25 秒从“即将迎来有气象记录以来最强厄尔尼诺”的紧迫气候预警切入，立刻落到 40°C 户外工地/环卫现场 + ILO 权威数据 + 18 人一线访谈引出 HELIQORA。</p>
+          </div>
+        </div>
+        <div class="sec-meta">
+          <span class="pill pill-speaker">出镜：Ziqing Yang（队长 · 热工面料）</span>
+          <span class="pill pill-slate">0:00 – 0:25</span>
+          <span class="pill pill-ok v-card-stat" data-act="act1">56 words · 约 26s</span>
+          <button type="button" class="copy-btn" data-vact="act1">复制本幕英文口播</button>
+        </div>
+      </div>
+      <div class="sec-body">
+        <div class="v-plan-grid">
+          <div class="v-plan-box">
+            <div class="v-plan-label">镜头与画面安排（Visual Plan · 每 8–12 秒切镜）</div>
+            <ul class="v-list"><li>0:00–0:08：WMO / NOAA 太平洋海温升温预警与超级厄尔尼诺热浪地图速切，立刻硬切至烈日下高架桥钢筋工/环卫工人汗湿作业的纪实镜头</li><li>0:08–0:17：叠出 ILO 2024 职业高温伤亡数据与团队访谈 18 名一线环卫/建筑工人纪实卡片</li><li>0:17–0:25：队长 Ziqing Yang 自然出镜，手持 HELIQORA 分区图纸引出项目名</li></ul>
+          </div>
+          <div class="v-plan-box v-plan-overlay">
+            <div class="v-plan-label">屏幕文字与诚实素材标注（On-Screen Overlay）</div>
+            <ul class="v-list"><li><code>WMO / NOAA ENSO Outlook: Approaching Potentially Strongest El Niño on Record</code></li><li><code>ILO 2024: 2.41B Workers Exposed · 18,970 Preventable Deaths/yr</code></li><li><code>Primary Field Discovery: n = 18 Sanitation &amp; Construction Workers</code></li><li><code>HELIQORA · Modular Heat-Protective Workwear</code></li></ul>
+          </div>
+        </div>
+        
+        <div class="bilingual-grid v-script-grid">
+          <div class="col-en" data-lang="en">
+            <div class="lang-tag">ENGLISH TELEPROMPTER SCRIPT · 平实零浮夸口播稿</div>
+            <p>Forecasters warn we are approaching what could become the strongest El Niño on record, threatening prolonged 40-degree heatwaves across our cities. Yet construction and sanitation crews cannot move indoors beneath mandatory hi-vis gear. According to the ILO, extreme heat already exposes 2.41 billion workers and kills 18,970 annually. After interviewing 18 frontline workers, we engineered HELIQORA.</p>
+          </div>
+          <div class="col-zh" data-lang="zh">
+            <div class="lang-tag lang-tag-zh">中文提词对照 · 录制排练脚本</div>
+            <p>气象机构正发出预警：我们即将迎来可能成为有气象记录以来最强的超级厄尔尼诺事件，持续 40°C 以上的热浪正逼近每一座城市。然而，建筑工人和环卫工人无法躲进室内，仍必须裹在强制反光服下作业。国际劳工组织（ILO）指出，极端高温每年已波及 24.1 亿名劳动者并夺走 18,970 条生命。在实地访谈了 18 名一线工人后，我们设计了 HELIQORA。</p>
+          </div>
+        </div>
+      </div>
+    </article>
+    
+    <article id="v-act2" class="sec-card">
+      <div class="sec-head">
+        <div class="sec-title-row">
+          <span class="sec-code v-code">ACT 2</span>
+          <div>
+            <h2>第一性原理与核心矛盾 <span class="zh-sub">· First Principles &amp; Core Contradiction</span></h2>
+            <p class="litmus">本幕目标：剥离行业惯性假设，指出传统腰挂正压风扇服与相变冰背心卡死的工程矛盾，用极简热平衡公式还原第一性原理需求。</p>
+          </div>
+        </div>
+        <div class="sec-meta">
+          <span class="pill pill-speaker">出镜：Ziqing Yang（队长 · 热工面料）</span>
+          <span class="pill pill-slate">0:25 – 0:55</span>
+          <span class="pill pill-ok v-card-stat" data-act="act2">71 words · 约 33s</span>
+          <button type="button" class="copy-btn" data-vact="act2">复制本幕英文口播</button>
+        </div>
+      </div>
+      <div class="sec-body">
+        <div class="v-plan-grid">
+          <div class="v-plan-box">
+            <div class="v-plan-label">镜头与画面安排（Visual Plan · 每 8–12 秒切镜）</div>
+            <ul class="v-list"><li>0:25–0:40：左右分屏展示现有主流方案短板——红字标出腰挂风扇服“38°C+ 吹热风 + 鼓胀勾挂”与冰背心“2 kg 重 + 2h 融化失效”</li><li>0:40–0:55：极简白板动态推演热平衡方程 Q_net = Q_solar + Q_metabolic − Q_rad − Q_evap，高亮 2.4 MJ/kg 汗液蒸发潜热</li></ul>
+          </div>
+          <div class="v-plan-box v-plan-overlay">
+            <div class="v-plan-label">屏幕文字与诚实素材标注（On-Screen Overlay）</div>
+            <ul class="v-list"><li><code>Core Contradiction: Active Cooling Above 38°C vs. Slim Anti-Snag Mobility</code></li><li><code>Legacy Limits: Waist Fans Blow Hot Air &amp; Inflate · Ice Vests Melt in 90–120 min</code></li><li><code>First-Principles Law: Q_net = Q_solar + Q_metabolic − Q_rad − Q_evap (2.4 MJ/kg Sweat Latent Heat)</code></li></ul>
+          </div>
+        </div>
+        
+        <div class="bilingual-grid v-script-grid">
+          <div class="col-en" data-lang="en">
+            <div class="lang-tag">ENGLISH TELEPROMPTER SCRIPT · 平实零浮夸口播稿</div>
+            <p>Existing cooling gear faces a sharp trade-off. Positive-pressure waist-fan jackets blow hot ambient air onto skin above 38 degrees while ballooning into scaffolding snag hazards. Phase-change ice vests weigh two kilograms and saturate within two hours. Stepping back to first principles, thermal balance obeys Q_net equals solar plus metabolic heat minus radiation and evaporation. Sustained cooling requires rejecting solar load while continuously extracting saturated sweat vapor at 2.4 megajoules per kilogram.</p>
+          </div>
+          <div class="col-zh" data-lang="zh">
+            <div class="lang-tag lang-tag-zh">中文提词对照 · 录制排练脚本</div>
+            <p>现有降温装备卡死在尖锐的工程矛盾里：腰挂正压风扇服在 38°C 以上会往皮肤吹热风，且衣身鼓胀极易勾挂脚手架；相变冰背心重达 2 公斤，不到 2 小时就融化饱和。退回第一性原理，人体热平衡遵循 Q_net = 太阳辐射 + 代谢产热 − 红外辐射 − 汗液蒸发。要实现全班持久降温，底层需求只有两件事：先拒止太阳热输入，再持续抽离饱和汗湿水汽，释放高达 2.4 MJ/kg 的蒸发潜热。</p>
+          </div>
+        </div>
+      </div>
+    </article>
+    
+    <article id="v-act3" class="sec-card">
+      <div class="sec-head">
+        <div class="sec-title-row">
+          <span class="sec-code v-code">ACT 3</span>
+          <div>
+            <h2>科学原理与 TRIZ 创新破局 <span class="zh-sub">· Scientific Mechanism &amp; TRIZ Breakthrough</span></h2>
+            <p class="litmus">本幕目标：全片技术核心：讲透 8–13 μm 辐射制冷与微边界层蒸发物理，点明 TRIZ #13（反向）、#1（分割）、#15（动态化）如何闭环化解三大死结。</p>
+          </div>
+        </div>
+        <div class="sec-meta">
+          <span class="pill pill-speaker">出镜：Ziqing Yang（前半段）+ Xingyu Chen（后半段）</span>
+          <span class="pill pill-slate">0:55 – 1:55</span>
+          <span class="pill pill-ok v-card-stat" data-act="act3">142 words · 约 66s</span>
+          <button type="button" class="copy-btn" data-vact="act3">复制本幕英文口播</button>
+        </div>
+      </div>
+      <div class="sec-body">
+        <div class="v-plan-grid">
+          <div class="v-plan-box">
+            <div class="v-plan-label">镜头与画面安排（Visual Plan · 每 8–12 秒切镜）</div>
+            <ul class="v-list"><li>0:55–1:12：太阳光谱反射（≥85–90%）与 8–13 μm 大气红外窗口散热动态剖面图（Physics Diagram）</li><li>1:12–1:32：弹出 TRIZ #13 卡片：对比箭头反转——从“腰部正压吹入”反转为“后领微负压沿 3.5 mm 脊柱蜂窝风道向外抽湿”</li><li>1:32–1:55：弹出 TRIZ #1（A/B/C 分区 + 10 秒快拆）与 TRIZ #15（SHT40 采样 → 无级 PWM → 20 分钟震动预警）Input→Process→Output 闭环动画</li></ul>
+          </div>
+          <div class="v-plan-box v-plan-overlay">
+            <div class="v-plan-label">屏幕文字与诚实素材标注（On-Screen Overlay）</div>
+            <ul class="v-list"><li><code>Physics Diagram: 8–13 μm Mid-IR Window + Evaporative Boundary Layer</code></li><li><code>TRIZ #13 (Inversion): Rear-Collar Negative-Pressure Extraction (35–45 L/min, ~1.8 W)</code></li><li><code>TRIZ #1 (Segmentation): A/B/C Thermal Zones + 10s Quick-Detach Washability</code></li><li><code>TRIZ #15 (Dynamics): SHT40 10s Closed-Loop PWM + 20-min Heat-Index Alert</code></li></ul>
+          </div>
+        </div>
+        
+        <div class="bilingual-grid v-script-grid">
+          <div class="col-en" data-lang="en">
+            <div class="lang-tag">ENGLISH TELEPROMPTER SCRIPT · 平实零浮夸口播稿</div>
+            <p>Our design combines mid-infrared radiative cooling through the 8-to-13-micron atmospheric window with evaporative boundary-layer physics. To break legacy trade-offs, we applied three TRIZ principles. First, TRIZ 13, Inversion: instead of waist fans inflating the torso, dual rear-collar micro-blowers draw humid air outward through a 3.5-millimeter crush-resistant 3D honeycomb spine spacer, staying slim under five-point harnesses. Second, TRIZ 1, Segmentation: we separate sun-exposed radiative twill from sweat-wicking gradient mesh and 180-gram 28-degree plant-based phase-change packs, with 10-second snap-off electronics for 50 industrial washes.</p>
+<p>Here is the closed loop via TRIZ 15, Dynamics. Every 10 seconds, a spine SHT40 sensor reads temperature and humidity. Below 34.5 degrees, blowers sleep at zero decibels; during sweat spikes, stepless PWM ramps extraction up, extending shift runtime 40 percent. If heat index stays above 40 degrees for 20 minutes, a waist motor vibrates to warn against silent heatstroke.</p>
+          </div>
+          <div class="col-zh" data-lang="zh">
+            <div class="lang-tag lang-tag-zh">中文提词对照 · 录制排练脚本</div>
+            <p>【Ziqing Yang】我们的方案将 8–13 μm 大气透明窗口辐射制冷与微边界层蒸发物理结合，并用三项 TRIZ 原理打破行业死结。第一，TRIZ #13 反向作用：放弃腰部正压鼓衣，改用后领双微型鼓风机沿 3.5 mm 抗压 3D 蜂窝脊柱间隔网向外抽湿，背负五点安全带依然修身零勾挂。第二，TRIZ #1 分割原理：将暴晒区辐射制冷斜纹布、排汗区梯度网眼和 180 g 28°C 植物基相变冷袋按区解耦，全部电子件 10 秒快拆，满足 50 次工业水洗。</p>
+<p>【Xingyu Chen】第三，通过 TRIZ #15 动态化实现完整闭环。脊柱 SHT40 传感器每 10 秒采样衣内温湿度：低于 34.5°C 自动零噪音休眠；湿热飙升则无级 PWM 抽湿，令单班续航提升 40%；若衣内等效热负荷连续 20 分钟 ≥40°C，腰部马达立即三短震预警，拦截静默热射病。</p>
+          </div>
+        </div>
+      </div>
+    </article>
+    
+    <article id="v-act4" class="sec-card">
+      <div class="sec-head">
+        <div class="sec-title-row">
+          <span class="sec-code v-code">ACT 4</span>
+          <div>
+            <h2>工程设计 + 用户 3 步使用流程 <span class="zh-sub">· Engineering Architecture &amp; 3-Step Worker Workflow</span></h2>
+            <p class="litmus">本幕目标：把原理落地为可制造图纸：展示 Seamcult 10 片分区纸样、Fusion 360 风道罩与关键取舍（放弃柔性光伏/水冷管）、三模块电路，以及 15 秒工人 3 步日常流程。</p>
+          </div>
+        </div>
+        <div class="sec-meta">
+          <span class="pill pill-speaker">出镜：Zixu Wang（纸样）+ Xingyu Chen（CAD）+ Miduo Dai（电路/流程）</span>
+          <span class="pill pill-slate">1:55 – 2:55</span>
+          <span class="pill pill-ok v-card-stat" data-act="act4">130 words · 约 60s</span>
+          <button type="button" class="copy-btn" data-vact="act4">复制本幕英文口播</button>
+        </div>
+      </div>
+      <div class="sec-body">
+        <div class="v-plan-grid">
+          <div class="v-plan-box">
+            <div class="v-plan-label">镜头与画面安排（Visual Plan · 每 8–12 秒切镜）</div>
+            <ul class="v-list"><li>1:55–2:12：展示 Seamcult 175/96A 10 片工业纸样总图与 A/B 分区标注（2D Pattern Audit），特写腋下 B 区插片与镂空反光条</li><li>2:12–2:28：展示 Fusion 360 后领 4010/5010 风道罩剖面（2.8 mm 防卷入格栅、10 秒 IP54 卡扣），并交代 V0→V1 放弃光伏/水冷管的工程取舍</li><li>2:28–2:42：分色块高亮三模块电路框图（55°C 过温断电电池 → SHT40/MCU 主控 → PWM/震动预警三防 PCB，总功耗 ~1.8 W）</li><li>2:42–2:55：工人 3 步日常使用分镜图（① 上班 10 秒扣入风道与电池 ② 作业全程免按键自动调速预警 ③ 下班 10 秒拆下直接丢进洗衣机）</li></ul>
+          </div>
+          <div class="v-plan-box v-plan-overlay">
+            <div class="v-plan-label">屏幕文字与诚实素材标注（On-Screen Overlay）</div>
+            <ul class="v-list"><li><code>2D Pattern Audit (Seamcult · 175/96A · 10 Pieces · 0 Errors / 0 Warnings)</code></li><li><code>CAD Concept (Fusion 360) · 4010/5010 Collar Shroud · 2.8 mm Anti-Snag Grille</code></li><li><code>System Circuit Architecture · 55°C Cutoff Battery · Total Active Power ~1.8 W</code></li><li><code>Worker Workflow: 1. Snap In (10s) → 2. Hands-Free Auto Cooling → 3. Strip &amp; Wash</code></li></ul>
+          </div>
+        </div>
+        <div class="v-assets-grid"><figure class="v-asset-fig"><img src="seamcult_preview/01_full_pattern_sheet.png" alt="2D Pattern Audit (Seamcult) · 10 片 175/96A 分区工业纸样全图" loading="lazy" /><figcaption>2D Pattern Audit (Seamcult) · 10 片 175/96A 分区工业纸样全图</figcaption></figure></div>
+        <div class="bilingual-grid v-script-grid">
+          <div class="col-en" data-lang="en">
+            <div class="lang-tag">ENGLISH TELEPROMPTER SCRIPT · 平实零浮夸口播稿</div>
+            <p>Moving from physics to engineering, we drafted a 10-piece 175-96A jacket pattern in Seamcult with 110-centimeter chest ease, a 49.3-centimeter stand collar, underarm wicking gussets, and perforated reflective strips that never seal the back vent.</p>
+<p>In our V0 concept, we evaluated flexible shoulder solar panels and water-cooling tubing, but dropped both after auditing job-site pipe-carrying wear and 50-wash durability in favor of dry modular pods. Our Fusion 360 collar shroud houses IP54 4010 or 5010 blowers behind 2.8-millimeter anti-entanglement grilles. Electronics split into three blocks: a 55-degree thermal-cutoff battery, an SHT40-MCU core, and a conformal-coated PWM and haptic board drawing about 1.8 watts.</p>
+<p>Daily use takes three steps: workers snap in the pods, work hands-free while cooling and alerts run automatically, and strip electronics in 10 seconds before industrial washing.</p>
+          </div>
+          <div class="col-zh" data-lang="zh">
+            <div class="lang-tag lang-tag-zh">中文提词对照 · 录制排练脚本</div>
+            <p>【Zixu Wang】从原理落地到工程制造，我们在 Seamcult 完成了 175/96A 全套 10 片工业纸样：110 cm 活动胸围、49.3 cm 立领、B 区腋下排汗插片，以及不封死背部风道的分段镂空反光条。</p>
+<p>【Xingyu Chen】在 V0 方案中，我们曾评估过肩部柔性光伏片与微管水冷，但在审计工地扛管磨损与 50 次水洗寿命后，果断舍弃两者、转向干式模块化方案。Fusion 360 后领导流罩内嵌 IP54 4010/5010 鼓风机与 2.8 mm 防卷入格栅。</p>
+<p>【Miduo Dai】电子系统分为三大模块：55°C 过温断电电池包、SHT40/MCU 主控核心，以及三防涂覆的 PWM 与震动预警板，主动功耗仅约 1.8 W。一线日常只需三步：上班 10 秒扣入模组、全程免按键自动降温预警、下班 10 秒快拆即可整衣工业机洗。</p>
+          </div>
+        </div>
+      </div>
+    </article>
+    
+    <article id="v-act5" class="sec-card">
+      <div class="sec-head">
+        <div class="sec-title-row">
+          <span class="sec-code v-code">ACT 5</span>
+          <div>
+            <h2>验证迭代（审计 + 调研）与量化对标 <span class="zh-sub">· Iterative Verification, Field Discovery &amp; Benchmark</span></h2>
+            <p class="litmus">本幕目标：诚实证明工程真实推进且不做假数据：展示 Seamcult 2D 拼合自检抓出的缝向反转 Bug、n=18 工人访谈驱动的三大改动、待测 CFD/热板台架计划，以及 3 行硬指标对标卡。</p>
+          </div>
+        </div>
+        <div class="sec-meta">
+          <span class="pill pill-speaker">出镜：Zixu Wang（纸样迭代）+ Yicheng Feng（18 人访谈与对标）</span>
+          <span class="pill pill-slate">2:55 – 3:50</span>
+          <span class="pill pill-ok v-card-stat" data-act="act5">113 words · 约 52s</span>
+          <button type="button" class="copy-btn" data-vact="act5">复制本幕英文口播</button>
+        </div>
+      </div>
+      <div class="sec-body">
+        <div class="v-plan-grid">
+          <div class="v-plan-box">
+            <div class="v-plan-label">镜头与画面安排（Visual Plan · 每 8–12 秒切镜）</div>
+            <ul class="v-list"><li>2:55–3:14：左右对比 Seamcult 2D 拼合自检视图（02_body_assembly / 03_sleeve_assembly）——高亮提前捕获并修复的前片/两片袖缝向反转与 0 Error / 0 Warning 审计通过绿标</li><li>3:14–3:34：展示 n = 18 名环卫与建筑工人一手访谈洞察卡 → 直接映射到“镂空反光 + 无按键自动调速 + 80/20 组合配发”三项改动，并诚实标注下一阶段 SimScale CFD 与 37°C 加热板实测台架</li><li>3:34–3:50：弹出清晰 3 行量化对标表（HELIQORA $38/$98 vs. Makita/Kuchofuku $140–220 vs. Techniche 冰背心 $160–320）</li></ul>
+          </div>
+          <div class="v-plan-box v-plan-overlay">
+            <div class="v-plan-label">屏幕文字与诚实素材标注（On-Screen Overlay）</div>
+            <ul class="v-list"><li><code>2D Pattern Audit (Seamcult): Caught &amp; Fixed Seam Reversals → 0 Errors / 0 Warnings</code></li><li><code>Primary Interviews (n = 18 Sanitation &amp; Construction Workers) → 3 Design Pivots</code></li><li><code>Planned Verification: SimScale P-Q Collar CFD + N=20 Heated-Plate Bench Test</code></li><li><code>Benchmark Card: HELIQORA ($38 / $98) vs. Waist Fans ($140–220) vs. Ice Vests ($160–320)</code></li></ul>
+          </div>
+        </div>
+        <div class="v-assets-grid"><figure class="v-asset-fig"><img src="seamcult_preview/02_body_assembly.png" alt="2D Assembly Audit · 衣身拼合自检（修正前侧缝向）" loading="lazy" /><figcaption>2D Assembly Audit · 衣身拼合自检（修正前侧缝向）</figcaption></figure><figure class="v-asset-fig"><img src="seamcult_preview/03_sleeve_assembly.png" alt="2D Assembly Audit · 两片袖拼合自检（袖山吃势 +1.69 cm）" loading="lazy" /><figcaption>2D Assembly Audit · 两片袖拼合自检（袖山吃势 +1.69 cm）</figcaption></figure></div>
+        <div class="bilingual-grid v-script-grid">
+          <div class="col-en" data-lang="en">
+            <div class="lang-tag">ENGLISH TELEPROMPTER SCRIPT · 平实零浮夸口播稿</div>
+            <p>Before cutting fabric, our Seamcult 2D assembly check caught front-side and two-piece sleeve seam reversals immediately, letting us fix both and pass automated audit with zero errors and zero warnings.</p>
+<p>Next, we interviewed 18 frontline sanitation and construction workers. They strongly welcomed cooling workwear but flagged sweat-trapping hi-vis vests, switches unusable with work gloves, snag risks, and tight fleet budgets. Those insights drove our perforated reflective layout, button-free SHT40 control, and 80-to-20 fleet pricing: 38 dollars passive and 98 dollars Active Pro, roughly 45 percent below 140-to-320-dollar fan jackets and ice vests.</p>
+<p>To verify our modeled 5-to-7-degree target physically, our next bench stage runs SimScale collar CFD and 20 controlled 37-degree heated-plate trials.</p>
+          </div>
+          <div class="col-zh" data-lang="zh">
+            <div class="lang-tag lang-tag-zh">中文提词对照 · 录制排练脚本</div>
+            <p>【Zixu Wang】在剪下第一块布之前，我们在 Seamcult 做的 2D 拼合自检当场抓出了前侧片和两片袖的缝向反转问题，迅速修正后以 0 错误、0 警告通过全部自动审计，提前消除了打版返工浪费。</p>
+<p>【Yicheng Feng】随后，我们实地访谈了 18 名一线环卫与建筑工人。他们对新工装充满期待，但犀利指出反光背心闷汗、戴手套没法按开关、勾挂隐患和车队预算吃紧四大痛点。这直接催生了我们的镂空反光条、零按键 SHT40 自动调速，以及 80/20 企业组合定价——被动版 $38、旗舰版 $98，较 $140–$320 的竞品风扇服与冰背心便宜约 45%。下一步，我们将立即开展 SimScale 领口 CFD 与 20 组 37°C 加热板实测台架，用实测数据标定 5–7°C 降幅模型。</p>
+          </div>
+        </div>
+      </div>
+    </article>
+    
+    <article id="v-act6" class="sec-card">
+      <div class="sec-head">
+        <div class="sec-title-row">
+          <span class="sec-code v-code">ACT 6</span>
+          <div>
+            <h2>安全/环保边界与已知局限 <span class="zh-sub">· Safety, Sustainability &amp; Candid Limitation</span></h2>
+            <p class="litmus">本幕目标：展现超越同龄团队的工程成熟度：交代断电失效安全、55°C 过温断电、无氟防污与电焊无电合规，并坦诚说明当前核心工程局限。</p>
+          </div>
+        </div>
+        <div class="sec-meta">
+          <span class="pill pill-speaker">出镜：Miduo Dai（嵌入式与安全）</span>
+          <span class="pill pill-slate">3:50 – 4:20</span>
+          <span class="pill pill-ok v-card-stat" data-act="act6">57 words · 约 26s</span>
+          <button type="button" class="copy-btn" data-vact="act6">复制本幕英文口播</button>
+        </div>
+      </div>
+      <div class="sec-body">
+        <div class="v-plan-grid">
+          <div class="v-plan-box">
+            <div class="v-plan-label">镜头与画面安排（Visual Plan · 每 8–12 秒切镜）</div>
+            <ul class="v-list"><li>3:50–4:06：四宫格安全合规与 UN SDG 对齐图（断电 3–5°C 失效安全 / 55°C 过温断电 + IP54 / PFAS-Free 无氟模块化耐用 / 呼应联合国 SDG 3·8·12·13）</li><li>4:06–4:20：简洁标注 1 项当前坦诚局限（5–7°C 为文献基准叠加模型值，且后领负压气流短路风险是 CFD 头号校验项）</li></ul>
+          </div>
+          <div class="v-plan-box v-plan-overlay">
+            <div class="v-plan-label">屏幕文字与诚实素材标注（On-Screen Overlay）</div>
+            <ul class="v-list"><li><code>Safety &amp; Eco: Fail-Safe 3–5°C Passive · 55°C Cutoff · IP54 · PFAS-Free · Bio-PCM</code></li><li><code>UN SDG Alignment: SDG 3 (Health) · SDG 8 (Decent Work) · SDG 12 (Modular Reuse) · SDG 13 (Climate Action)</code></li><li><code>Candid Limitation: 5–7°C Modeled (Bench &amp; CFD Short-Circuit Gate Next)</code></li></ul>
+          </div>
+        </div>
+        
+        <div class="bilingual-grid v-script-grid">
+          <div class="col-en" data-lang="en">
+            <div class="lang-tag">ENGLISH TELEPROMPTER SCRIPT · 平实零浮夸口播稿</div>
+            <p>Safety and sustainability guide every boundary. Unpowered, the shell keeps a 3-to-5-degree passive floor; electronics use IP54 potting and 55-degree cutoffs; fabrics stay PFAS-free, and welding crews get a battery-free flame-retardant variant—advancing UN SDGs 3, 8, 12, and 13. Candidly, our 5-to-7-degree target remains a physics model, and preventing collar airflow short-circuiting is our top CFD gate.</p>
+          </div>
+          <div class="col-zh" data-lang="zh">
+            <div class="lang-tag lang-tag-zh">中文提词对照 · 录制排练脚本</div>
+            <p>安全与可持续发展划定了我们的每一条工程红线。即便断电，外壳仍保留 3–5°C 失效安全被动降温基准；电子件具备 IP54 防护与 55°C 过温断电；面料坚持无氟整理与模块化耐用设计，明火电焊切换无电池阻燃版——全面呼应联合国 SDG 3、8、12 与 13 四大目标。我们也坦诚说明：5–7°C 降幅目前仍为物理模型推算，而消除后领负压气流短路是下一步 CFD 的头号攻坚项。</p>
+          </div>
+        </div>
+      </div>
+    </article>
+    
+    <article id="v-act7" class="sec-card">
+      <div class="sec-head">
+        <div class="sec-title-row">
+          <span class="sec-code v-code">ACT 7</span>
+          <div>
+            <h2>研发路线图与团队收尾 <span class="zh-sub">· 12-Month Roadmap &amp; 5-Member Team Sign-Off</span></h2>
+            <p class="litmus">本幕目标：给出与 Q5/Q10 种子预算完全一致的 3 步工程节点，5 位实名队员自然自信同框出镜收尾，留下专业可靠的评委印象。</p>
+          </div>
+        </div>
+        <div class="sec-meta">
+          <span class="pill pill-speaker">出镜：Yicheng Feng（路线图）+ 5 人全队同框收尾</span>
+          <span class="pill pill-slate">4:20 – 4:45</span>
+          <span class="pill pill-ok v-card-stat" data-act="act7">44 words · 约 20s</span>
+          <button type="button" class="copy-btn" data-vact="act7">复制本幕英文口播</button>
+        </div>
+      </div>
+      <div class="sec-body">
+        <div class="v-plan-grid">
+          <div class="v-plan-box">
+            <div class="v-plan-label">镜头与画面安排（Visual Plan · 每 8–12 秒切镜）</div>
+            <ul class="v-list"><li>4:20–4:32：三节点工程路线图动画（M1：50 次水洗 + CFD + 加热板实测 → M2：50 件样衣 + GB/UPF/UN38.3 认证 → M3：30 名工人夏季 A/B 实穿测试）</li><li>4:32–4:45：5 位队员（Ziqing Yang, Zixu Wang, Xingyu Chen, Miduo Dai, Yicheng Feng）手持纸样与模型自然同框致谢，定格 HELIQORA Logo</li></ul>
+          </div>
+          <div class="v-plan-box v-plan-overlay">
+            <div class="v-plan-label">屏幕文字与诚实素材标注（On-Screen Overlay）</div>
+            <ul class="v-list"><li><code>12-Month Roadmap: 1. 50-Wash / CFD / Bench → 2. 50-Unit Pilot &amp; Certs → 3. 30-Worker Summer Trial</code></li><li><code>Advancing UN SDGs 3, 8, 12 &amp; 13 · Team HELIQORA: Ziqing Yang · Zixu Wang · Xingyu Chen · Miduo Dai · Yicheng Feng</code></li></ul>
+          </div>
+        </div>
+        
+        <div class="bilingual-grid v-script-grid">
+          <div class="col-en" data-lang="en">
+            <div class="lang-tag">ENGLISH TELEPROMPTER SCRIPT · 平实零浮夸口播稿</div>
+            <p>Over the next twelve months, we will complete 50-wash optical screening, collar CFD, and heated-plate bench calibration, fabricate 50 certified pilot garments, and launch a 30-worker summer field trial with regional construction and sanitation crews. We are Team HELIQORA—thank you for reviewing our work.</p>
+          </div>
+          <div class="col-zh" data-lang="zh">
+            <div class="lang-tag lang-tag-zh">中文提词对照 · 录制排练脚本</div>
+            <p>【Yicheng Feng】未来 12 个月，我们将按三步稳健推进：首先完成 50 次水洗光学筛选、领口 CFD 与加热板台架校准；其次试制 50 件并完成安全认证；最后联合区域建筑与环卫车队开展 30 名工人夏季实地 A/B 测试。</p>
+<p>【全队同框】我们是 Team HELIQORA（Ziqing Yang、Zixu Wang、Xingyu Chen、Miduo Dai、Yicheng Feng）——感谢各位评委的审阅。</p>
+          </div>
+        </div>
+      </div>
+    </article>
+    
+      </main>
+    </div>
+  </div><!-- end #view-video -->
+
+  <div id="toast" class="toast">已复制到剪贴板</div>
+
+  <script>
+    const RAW_SECTIONS = {"q1": "Meteorologists warn the Pacific is building toward what could become the strongest El Niño on record—threatening prolonged 40°C+ heatwaves across cities and job sites [13]. Yet the people who pave our roads and sweep our streets cannot step indoors; they work under hi-vis vests that trap sweat like plastic wrap. Worldwide, 2.41 billion workers already endure hazardous heat, driving 22.85 million injuries and 18,970 preventable deaths annually [1].\n\nWe built HELIQORA to end the false choice between bulky two-hour ice vests and ballooning waist-fan jackets that blow scorching air onto skin. Our modular workwear unites radiative-cooling twill, sweat-wicking gradient mesh, and rear-collar micro-negative-pressure extraction with an automated heatstroke vibration alert—targeting a 5–7°C drop (3–5°C passive unpowered) with 10-second washability.\n\nBacked by an audited 10-piece pattern and 18 frontline worker interviews [10], our $38/$98 B2B fleet model targets a $19.6B workwear market [5].", "q2": "The people who pave our roads and sweep our streets should never have to choose between safety compliance and surviving the heat. As an extreme El Niño approaches, five of us united around one shared conviction—turning science and engineering into real protection for frontline workers:\n\n| Member | Role | What They Own |\n| --- | --- | --- |\n| Ziqing Yang (Captain) | Thermal & Materials Lead | Radiative/wicking textiles, thermal bench tests, lead presenter |\n| Zixu Wang | Pattern & Ergonomics Lead | Seamcult 10-piece zoned pattern, GB/ANSI hi-vis & fit compliance |\n| Xingyu Chen | Mechanical & CFD Lead | Fusion 360 collar shrouds, 10s IP54 clips, airflow CFD |\n| Miduo Dai | Embedded & Safety Lead | SHT40/MCU closed-loop PWM, heatstroke haptic alert, battery safety |\n| Yicheng Feng | EHS Strategy & Finance | Frontline worker interviews (n=18), unit economics, IP & pilot ops |", "q3": "Climate scientists are sounding an urgent alarm: on top of the warmest baseline in modern history, the tropical Pacific is building toward what models warn could become the strongest El Niño event on meteorological record—threatening to lock prolonged 40°C+ heat domes over major cities and industrial corridors [13]. Now picture a steel fixer standing on an unshaded bridge deck at 2:00 PM under that incoming heat. Beneath mandatory high-visibility layers, trapped sweat pushes inside-garment humidity past 85%, evaporation stalls, and core body temperature rises silently toward exertional heatstroke.\n\nLong before the next super El Niño peaks, occupational heat is already a global emergency. The International Labour Organization reports that 2.41 billion workers—71% of the global workforce—endure excessive heat annually, driving 22.85 million injuries, 18,970 deaths, and 26 million chronic kidney disease cases [1]. Why now? Because an imminent super El Niño is colliding with tightening legal mandates—including OSHA’s proposed Heat Illness Prevention Rule (29 CFR 1910.148) and China’s GB 20653 heat-safety standards [7][8]—turning frontline cooling from optional welfare into urgent employer compliance.\n\nHeat punishes operations just as severely. Heavy outdoor productivity drops 20–30% above 35°C wet-bulb thresholds, while a single heatstroke hospitalization costs employers $5,000–$15,000+ in medical claims, downtime, and liability [1][7]. Yet job sites destroy fragile gear through blazing sun, heavy sweat, concrete dust, oil grime, scaffolding snags, and 50+ industrial washes.\n\nEvery legacy option remains trapped in an unforgiving trade-off. Waist-fan jackets blow >38°C hot air inward and balloon into snag hazards. Ice vests weigh 1.8–2.5 kg and melt out in 90–120 minutes. Lab radiative fabrics foul with sweat and oil, thermoelectric neck coolers dump waste heat beside the skin, and none warn a worker before silent heatstroke strikes.", "q4": "Instead of strapping bigger fans or heavier ice onto an old uniform, we stepped back to basic thermodynamics. Under intense sun, human heat balance obeys Q_net = Q_solar + Q_metabolic − Q_rad − Q_evap. Legacy cooling jackets stumble because they cling to two flawed habits: pushing outside air inward—which actually heats skin once ambient air exceeds ~35°C—and wrapping the entire torso in one uniform textile. Strip away those habits and the physics speaks clearly: turn solar energy away before it hits skin, release body heat through the 8–13 μm atmospheric window, keep a thin air gap open beneath heavy safety harnesses, and pull saturated vapor outward so sweat’s latent heat (2.4 MJ/kg) keeps cooling the body even at 42°C.\n\nGuided by three TRIZ principles, we turned that physics into a cohesive three-layer garment:\n\n1. **TRIZ #13 (Inversion) — Rear-Collar Micro-Negative-Pressure Extraction**: Rather than inflating the waist with hot air, two ultra-thin rear-collar brushless micro-blowers (standard 4010/5010, 10–15 mm thick, IP54 potted, ~1.8 W drawing ~35–45 L/min) gently pull warm, humid vapor out through a 3.5 mm crush-resistant 3D honeycomb spine spacer (holding ≥2.5 mm clearance even under five-point harnesses). The silhouette stays slim and snag-free, while faster evaporation delivers cooling precisely when sweating intensifies.\n2. **TRIZ #1 (Segmentation) — Zoned Textiles & 10-Second Washability**: We split the jacket by thermal role. Zone A (sun-baked shoulders, chest, back yoke, outer sleeves) uses TiO₂/BaSO₄ radiative-cooling twill finished with a PFAS-free nano stain-release treatment (≥85–90% solar reflectance, ≥0.85 mid-IR emissivity, UPF 50+ [2][8]). Zone B (underarms, side gussets, inner sleeves, spine vent) uses hydrophobic-inside/hydrophilic-outside gradient mesh (OMMC ≥0.65 [3]) to pump sweat outward. Zone C holds removable 180 g 28°C plant-based PCM packs at the neck and lower back that recharge in cold tap water in 15–20 minutes without icy condensation [4]. Every electronic pod unclips in 10 seconds so the garment survives 50+ industrial washes (≤5% reflectance decay) and keeps a fail-safe 3–5°C passive cooling floor even with zero battery power.\n3. **TRIZ #15 (Dynamics) — Hands-Free Closed-Loop Heatstroke Alert**: A spine-duct SHT40 sensor and wide-temp MCU read microclimate temperature and humidity every 10 seconds. Below 34.5°C and 65% RH, the blowers rest silently at 0 dB; when heat and sweat spike, stepless 35–100% PWM ramps airflow automatically, stretching battery life by 40% to ≥8 hours on a 55°C thermal-cutoff pack. If microclimate heat index stays ≥40°C equivalent for 20 straight minutes, a waist motor delivers three distinct pulses plus a flashing LED—and optional BLE relay to safety officers—before collapse occurs.\n\n| Industry Contradiction | Legacy Assumption | First-Principles / TRIZ Solution | Target Performance |\n| --- | --- | --- | --- |\n| Cooling vs. Snag at ≥38°C | Positive waist blow-in | TRIZ #13: Rear-collar negative-pressure extraction + 3.5 mm spacer | 5–7°C drop; slim anti-snag fit |\n| Radiative Cooling vs. Grime/Wash | Uniform lab fabric | TRIZ #1: A/B/C zoning + PFAS-free finish + 10s quick-detach pods | 50+ washes; 3–5°C passive floor |\n| Shift Runtime vs. Silent Heatstroke | Manual 3-speed switch | TRIZ #15: SHT40 closed-loop PWM + 20-min heat-index haptic alert | +40% runtime (≥8h); active alert |\n\nOne modular chassis adapts smoothly across four outdoor professions—construction (GB 20653 Class 2, plus a battery-free FR/AS GB 8965.1 welding version), municipal sanitation (Class 2/3 passive fleets with depot PCM tubs), traffic control (Class 3 hi-vis), and delivery couriers (≤450 g with wind-scoop chest vents)—all using perforated heat-transfer reflective strips that preserve back-vent breathability [8].\n\nFor one worker, HELIQORA restores breathing room under 42°C glare. Scaled across our Year-3 SOM of 80,000 workers, cutting baseline occupational heat injuries (0.95% ILO global average [1]) by just 25% prevents ~190 serious heat incidents a year and saves employers ~$1.4M+ in medical and downtime losses. Directly advancing four UN Sustainable Development Goals [9], HELIQORA protects worker health (**SDG 3**), delivers safer outdoor working conditions (**SDG 8**), replaces disposable gear with 50-wash modular, PFAS-free, bio-PCM design (**SDG 12**), and builds low-energy climate adaptation against extreme El Niño heat (**SDG 13**).\n\n| IP & Moat Layer | Protected Asset | Defensibility & Prior-Art Separation |\n| --- | --- | --- |\n| Utility Patent | Anti-short-circuit rear-collar negative-pressure shroud + 3.5 mm 3D spacer duct | Clearly departs from positive-blow waist-fan patents (US7120938B2, US12285060B2 [11]) via inverted collar extraction |\n| Invention Patent | Microclimate (T/RH) closed-loop PWM & 20-min physiological heat-alert state machine | Links real-time inside-garment sensing directly to stepless airflow and EHS early warning |\n| Trade Secret & Design | 10-piece zoned pattern grading, PFAS-free coating weight, 10s IP54 clip & perforated hi-vis | Cross-disciplinary textile-hardware coupling strengthened by field heat-calibration data |", "q5": "Good hardware rarely survives first contact with a real job site—and we learned that early. Our V0 sketch stitched flexible solar patches across the shoulders and threaded micro-tubing for water cooling. Tested against daily construction reality, both failed quickly: carrying steel pipes cracks thin photovoltaics and 50 industrial washes delaminate them, while silicone tubes kink when workers bend and risk leaks. Returning to first principles led us to V1’s dry modular design—separating a rugged 10-piece zoned shell from 10-second snap-off IP54 blowers and swappable 28°C PCM packs.\n\nBefore spending a dollar on tooling, we drafted the complete 175/96A (L-size) 10-piece pattern in Seamcult and passed automated geometry, seam-length, and completeness audits with zero errors and zero warnings. Running the 2D assembly check caught inverted seam orientations on both the front-side panels and two-piece sleeves—saving sample rework before cutting fabric. Alongside the pattern, we locked a 14-parameter Fusion 360 shroud/CFD spec and our SHT40 firmware state machine.\n\nMost importantly, we went outside and listened. Across primary interviews with 18 municipal sanitation and construction workers [10], crews were eager for cooler workwear yet candid about why past gear stayed in lockers—stifling hi-vis vests, switches unusable through work gloves, snagging hems, and tight budgets. Their voice directly shaped our perforated vents, button-free automatic PWM, and 80/20 fleet package:\n\n| Validation Pillar | What We Built & Checked | Key Metric / Finding | Engineering Pivot |\n| --- | --- | --- | --- |\n| 2D Pattern (V1) | 10-piece 175/96A jacket audited in Seamcult | 0 errors/warnings; 110.0 cm chest (+14 cm); 49.34 cm collar; +1.69 cm sleeve ease | Fixed front/sleeve seam reversals; added B-zone underarm gussets |\n| Hardware & Firmware | 14-param Fusion 360 spec + SHT40 state machine | 4010/5010 shroud (≥60% open grille); 10s sample cycle; 55°C cutoff | Flagged collar airflow short-circuit as #1 SimScale CFD gate |\n| Field Discovery | Primary interviews: n=18 sanitation & construction workers [10] | Strong adoption interest; cited hi-vis sweat trap, gloves, snags & cost | Added perforated hi-vis, zero-button PWM & 80/20 fleet tiering |\n\nCandidly, our 5–7°C cooling target is currently a physics model anchored on peer-reviewed radiative-cooling baselines (3–5°C [2][3]) plus evaporative and PCM enthalpy calculations; bench calibration comes next. Our 12-month roadmap matches Section 10’s seed budget: Months 1–3 complete 50-wash optical/OMMC screening, SimScale collar CFD, and N=20 heated-plate + solar-lamp bench trials; Months 4–6 fabricate 50 pilot garments (40 Passive, 10 Active Pro), file provisional patents, and pass GB 20653 / UPF 50+ / UN38.3 certifications; Months 7–12 run a 30-worker summer A/B trial to publish verified thermal-load and productivity ROI.", "q6": "Our beachhead market is clear and immediate: mid-to-large construction contractors, municipal sanitation departments, and traffic or utility fleets operating across 35–42°C summer corridors. These 100-to-500-worker teams carry steep heatstroke liability, yet cannot justify $300+ military cooling vests. Once established there, the same lightweight platform expands naturally into gig-economy delivery fleets. When EHS directors evaluate summer PPE, three practical realities govern every purchase order: certified high-visibility and UV protection (GB 20653 / ANSI 107 / UPF 50+), 50-wash durability with zero daily maintenance headaches, and single-season payback inside four months through avoided heat downtime.\n\nTo fit real fleet budgets without sacrificing protection for high-risk crews, we offer a blended 80/20 deployment per 200-worker site: 160 HELIQORA Passive shells ($38) plus 40 Active Pro kits ($98) for $10,000 upfront, paired with $2,000/year in modular PCM, fan-pod, and shell refreshes—yielding a clean $12,000 average annual contract value (ACV):\n\n| Market Tier | Target Scope | Bottom-Up Calculation & Source | Annual Value |\n| --- | --- | --- | --- |\n| TAM | Global protective workwear | Global market valuation ($2.31B cooling fabric sub-segment, 6.8% CAGR) [5][6] | $19.6 Billion |\n| SAM | China & U.S. Sunbelt high-heat fleets | 40,000 fleets (~4% of 167.7K China NBS + 919K U.S. Census firms [12]) × $12K ACV | $480 Million |\n| SOM (Yr 3) | Regional beachhead (80,000 workers) | 400 enterprise accounts (1.0% of SAM) × $12,000 ACV | $4.8 Million |\n\nSelling in industrial PPE means serving three distinct stakeholders at once. Frontline workers are the end users who decide whether a garment gets worn or left behind; EHS directors and site managers are the buyers signing the spec; corporate PPE budgets, municipal tenders, and workers’ compensation insurers are the payers funding prevention to avoid costly claims. Supported by functional textile mills, Shenzhen brushless micro-blower OEMs, SGS/Intertek labs, and regional PPE wholesalers, HELIQORA aligns comfort for the wearer with measurable risk reduction for the buyer.", "q7": "In the field, HELIQORA competes head-to-head with established waist-fan jackets (Makita, Kuchofuku), phase-change ice vests (Techniche, Glacier Tek), wearable Peltier neck coolers (Sony Reon Pocket), and the stubborn default of standard cotton hi-vis uniforms:\n\n| Comparison | HELIQORA (Passive / Active Pro) | Makita / Kuchofuku Fan Jacket | Techniche PCM Ice Vest | Standard Cotton Hi-Vis |\n| --- | --- | --- | --- | --- |\n| Unit Price | $38 / $98 | $140–$220 (with battery kit) | $160–$320 | $12–$20 |\n| ≥38°C Sun Cooling | 3–5°C / 5–7°C target; ≥8h | Blows hot ambient air; inflates | 1.5–2h before melt saturation | 0°C (traps sweat >85% RH) |\n| Ergonomics & Safety | Slim anti-snag; 10s wash; alert | Ballooning snag risk; no alert | 1.8–2.5 kg heavy; freezer needed | Zero heatstroke warning |\n| Key Trade-off | New brand; certs underway | Fails in dry glare; no IR shield | Heavy; short cooling window | High heatstroke liability |\n\nWearable Peltier neck coolers ($150–$200) also fall short for heavy labor: low thermoelectric efficiency (COP < 0.6) rejects waste heat right at the collar and cools less than 3% of torso skin.\n\nWe are equally candid about where we start behind. First, as a new entrant, we do not yet hold the brand trust conservative EHS buyers place in legacy suppliers. Second, earning textile, hi-vis, and battery certifications takes real lead time. We close both gaps pragmatically—offering low-risk 80/20 paid summer pilots, accredited SGS/GB/ANSI lab test reports, and proven industrial micro-blowers (Delta/Sunon) so customers never gamble on motor reliability.\n\n**Our Positioning**: For construction, municipal, and utility fleets tired of choosing between heavy two-hour ice vests and ballooning hot-air fan jackets, HELIQORA is the only first-principles modular workwear system uniting fail-safe passive radiative cooling, slim negative-pressure moisture extraction, and automated heatstroke alerts at a fleet-wide price.", "q8": "Our first paying customers will be regional Tier-2 construction subcontractors and municipal sanitation depots (100–300 workers per site) across subtropical summer corridors—teams with short one-to-two-person decision chains and immediate summer heat-liability pressure.\n\nBecause each account represents a $12,000 ACV, we skip noisy consumer social ads and go straight to consultative B2B sales paired with regional PPE wholesalers. Side-by-side infrared thermal-camera demos at EHS expos let safety directors see the surface cooling difference in seconds, while subsidized 30-worker summer A/B pilots turn curiosity into proof—keeping blended customer acquisition cost (CAC) below $1,200 per fleet (10:1 first-year revenue-to-CAC; 5.5x gross-profit payback).\n\nPublished thermal-load and productivity case studies from our first 5–10 regional pilots become our strongest sales engine, opening national PPE catalogs, municipal tenders, and utility contracts in Years 2–3.", "q9": "Protecting workers long-term only works if the business funds itself. HELIQORA pairs upfront B2B fleet deployments—80% Passive shells ($38) and 20% Active Pro flagship kits ($98)—with recurring modular refreshes ($10/worker/year across replacement 28°C PCM packs, IP54 fan pods, and Year-2 shells). Priced 45% below $180 competing fan or ice gear, a $10,000 initial 200-worker order pays for itself in one summer simply by preventing a single $10,000 heatstroke incident.\n\n| Active Pro Unit COGS / BOM | Pilot (100u) | Scale (1,000+u) | Scale Cost-Down Driver |\n| --- | --- | --- | --- |\n| Zoned A/B Fabrics, 3D Spacer, Hi-Vis & Cut-Sew | $22.00 | $15.50 | Mill-direct rolls & volume CMT |\n| Dual IP54 4010/5010 Blowers, 55°C Battery & 3× PCM | $30.00 | $21.50 | Shenzhen OEM tiers + mold amortization |\n| SHT40 Sensor, MCU, PWM & Haptic Alert PCB | $4.00 | $2.50 | Automated SMT + conformal coating |\n| Packaging, QC, Freight & Warranty Reserve | $6.00 | $4.50 | Bulk B2B carton fulfillment |\n| Total Active Pro Unit COGS | $62.00 | $44.00 | -29.0% scale cost reduction |\n| Price / Gross Margin (Active Pro) | $98 / 36.7% | $98 / 55.1% | Margin expands: $36.00 → $54.00 |\n\nOn our Passive Base SKU ($38), unit COGS improves from $23.00 in pilot runs to $16.00 at scale (57.9% gross margin, $22.00 contribution). Across the 80/20 fleet mix, weighted scale contribution margin reaches $28.40 per garment (0.8×$22 + 0.2×$54; ~56.8% blended gross margin). Annual fixed operating expenses—R&D, certifications, IP, and B2B sales—total $108,000, while 40% B2B upfront deposits bridge mill and OEM payment cycles across 30-day invoicing. Break-even arrives at 3,803 blended garments (~19 enterprise fleets) in Year 2, scaling cleanly from 10 pilot fleets ($120K Year 1) to 60 fleets ($720K Year 2) and 400 fleets ($4.8M Year 3 SOM).", "q10": "To execute our 12-month validation and certification roadmap, we are seeking **$45,000 in current-round seed funding**, allocated across four milestone-linked tranches:\n\n| Use of Funds ($45,000 Current Round) | Amount | Share | Q5 Milestone Unlocked |\n| --- | --- | --- | --- |\n| Fabric Sourcing, Shroud Tooling & 50u Pilot Batch | $18,000 | 40% | M2: 40 Passive + 10 Active Pro units |\n| 50-Wash/CFD Tests, Safety Certs & Patent | $13,500 | 30% | M1–M2: GB 20653/UPF/UN38.3 + IP |\n| 30-Worker Summer Trial & EHS Demos | $9,000 | 20% | M3: Verified heat-ROI case studies |\n| Supply-Chain & Certification Contingency | $4,500 | 10% | Lab re-test & mold tweak buffer |\n\nTo avoid early dilution, we will fund this **$45,000** round primarily through non-dilutive Conrad Challenge awards, university/climate-health grants, and paid pilot deposits. Once our 30-worker summer trial proves repeatable ROI, we will raise a **$200,000 follow-on pre-seed round** from climate-tech angels to launch 1,000-unit scale production."};
+    const RAW_FULL_EN = "### Q1. Elevator Pitch\n\nMeteorologists warn the Pacific is building toward what could become the strongest El Niño on record—threatening prolonged 40°C+ heatwaves across cities and job sites [13]. Yet the people who pave our roads and sweep our streets cannot step indoors; they work under hi-vis vests that trap sweat like plastic wrap. Worldwide, 2.41 billion workers already endure hazardous heat, driving 22.85 million injuries and 18,970 preventable deaths annually [1].\n\nWe built HELIQORA to end the false choice between bulky two-hour ice vests and ballooning waist-fan jackets that blow scorching air onto skin. Our modular workwear unites radiative-cooling twill, sweat-wicking gradient mesh, and rear-collar micro-negative-pressure extraction with an automated heatstroke vibration alert—targeting a 5–7°C drop (3–5°C passive unpowered) with 10-second washability.\n\nBacked by an audited 10-piece pattern and 18 frontline worker interviews [10], our $38/$98 B2B fleet model targets a $19.6B workwear market [5].\n\n### Q2. Team\n\nThe people who pave our roads and sweep our streets should never have to choose between safety compliance and surviving the heat. As an extreme El Niño approaches, five of us united around one shared conviction—turning science and engineering into real protection for frontline workers:\n\n| Member | Role | What They Own |\n| --- | --- | --- |\n| Ziqing Yang (Captain) | Thermal & Materials Lead | Radiative/wicking textiles, thermal bench tests, lead presenter |\n| Zixu Wang | Pattern & Ergonomics Lead | Seamcult 10-piece zoned pattern, GB/ANSI hi-vis & fit compliance |\n| Xingyu Chen | Mechanical & CFD Lead | Fusion 360 collar shrouds, 10s IP54 clips, airflow CFD |\n| Miduo Dai | Embedded & Safety Lead | SHT40/MCU closed-loop PWM, heatstroke haptic alert, battery safety |\n| Yicheng Feng | EHS Strategy & Finance | Frontline worker interviews (n=18), unit economics, IP & pilot ops |\n\n### Q3. Opportunity\n\nClimate scientists are sounding an urgent alarm: on top of the warmest baseline in modern history, the tropical Pacific is building toward what models warn could become the strongest El Niño event on meteorological record—threatening to lock prolonged 40°C+ heat domes over major cities and industrial corridors [13]. Now picture a steel fixer standing on an unshaded bridge deck at 2:00 PM under that incoming heat. Beneath mandatory high-visibility layers, trapped sweat pushes inside-garment humidity past 85%, evaporation stalls, and core body temperature rises silently toward exertional heatstroke.\n\nLong before the next super El Niño peaks, occupational heat is already a global emergency. The International Labour Organization reports that 2.41 billion workers—71% of the global workforce—endure excessive heat annually, driving 22.85 million injuries, 18,970 deaths, and 26 million chronic kidney disease cases [1]. Why now? Because an imminent super El Niño is colliding with tightening legal mandates—including OSHA’s proposed Heat Illness Prevention Rule (29 CFR 1910.148) and China’s GB 20653 heat-safety standards [7][8]—turning frontline cooling from optional welfare into urgent employer compliance.\n\nHeat punishes operations just as severely. Heavy outdoor productivity drops 20–30% above 35°C wet-bulb thresholds, while a single heatstroke hospitalization costs employers $5,000–$15,000+ in medical claims, downtime, and liability [1][7]. Yet job sites destroy fragile gear through blazing sun, heavy sweat, concrete dust, oil grime, scaffolding snags, and 50+ industrial washes.\n\nEvery legacy option remains trapped in an unforgiving trade-off. Waist-fan jackets blow >38°C hot air inward and balloon into snag hazards. Ice vests weigh 1.8–2.5 kg and melt out in 90–120 minutes. Lab radiative fabrics foul with sweat and oil, thermoelectric neck coolers dump waste heat beside the skin, and none warn a worker before silent heatstroke strikes.\n\n### Q4. Innovation\n\nInstead of strapping bigger fans or heavier ice onto an old uniform, we stepped back to basic thermodynamics. Under intense sun, human heat balance obeys Q_net = Q_solar + Q_metabolic − Q_rad − Q_evap. Legacy cooling jackets stumble because they cling to two flawed habits: pushing outside air inward—which actually heats skin once ambient air exceeds ~35°C—and wrapping the entire torso in one uniform textile. Strip away those habits and the physics speaks clearly: turn solar energy away before it hits skin, release body heat through the 8–13 μm atmospheric window, keep a thin air gap open beneath heavy safety harnesses, and pull saturated vapor outward so sweat’s latent heat (2.4 MJ/kg) keeps cooling the body even at 42°C.\n\nGuided by three TRIZ principles, we turned that physics into a cohesive three-layer garment:\n\n1. **TRIZ #13 (Inversion) — Rear-Collar Micro-Negative-Pressure Extraction**: Rather than inflating the waist with hot air, two ultra-thin rear-collar brushless micro-blowers (standard 4010/5010, 10–15 mm thick, IP54 potted, ~1.8 W drawing ~35–45 L/min) gently pull warm, humid vapor out through a 3.5 mm crush-resistant 3D honeycomb spine spacer (holding ≥2.5 mm clearance even under five-point harnesses). The silhouette stays slim and snag-free, while faster evaporation delivers cooling precisely when sweating intensifies.\n2. **TRIZ #1 (Segmentation) — Zoned Textiles & 10-Second Washability**: We split the jacket by thermal role. Zone A (sun-baked shoulders, chest, back yoke, outer sleeves) uses TiO₂/BaSO₄ radiative-cooling twill finished with a PFAS-free nano stain-release treatment (≥85–90% solar reflectance, ≥0.85 mid-IR emissivity, UPF 50+ [2][8]). Zone B (underarms, side gussets, inner sleeves, spine vent) uses hydrophobic-inside/hydrophilic-outside gradient mesh (OMMC ≥0.65 [3]) to pump sweat outward. Zone C holds removable 180 g 28°C plant-based PCM packs at the neck and lower back that recharge in cold tap water in 15–20 minutes without icy condensation [4]. Every electronic pod unclips in 10 seconds so the garment survives 50+ industrial washes (≤5% reflectance decay) and keeps a fail-safe 3–5°C passive cooling floor even with zero battery power.\n3. **TRIZ #15 (Dynamics) — Hands-Free Closed-Loop Heatstroke Alert**: A spine-duct SHT40 sensor and wide-temp MCU read microclimate temperature and humidity every 10 seconds. Below 34.5°C and 65% RH, the blowers rest silently at 0 dB; when heat and sweat spike, stepless 35–100% PWM ramps airflow automatically, stretching battery life by 40% to ≥8 hours on a 55°C thermal-cutoff pack. If microclimate heat index stays ≥40°C equivalent for 20 straight minutes, a waist motor delivers three distinct pulses plus a flashing LED—and optional BLE relay to safety officers—before collapse occurs.\n\n| Industry Contradiction | Legacy Assumption | First-Principles / TRIZ Solution | Target Performance |\n| --- | --- | --- | --- |\n| Cooling vs. Snag at ≥38°C | Positive waist blow-in | TRIZ #13: Rear-collar negative-pressure extraction + 3.5 mm spacer | 5–7°C drop; slim anti-snag fit |\n| Radiative Cooling vs. Grime/Wash | Uniform lab fabric | TRIZ #1: A/B/C zoning + PFAS-free finish + 10s quick-detach pods | 50+ washes; 3–5°C passive floor |\n| Shift Runtime vs. Silent Heatstroke | Manual 3-speed switch | TRIZ #15: SHT40 closed-loop PWM + 20-min heat-index haptic alert | +40% runtime (≥8h); active alert |\n\nOne modular chassis adapts smoothly across four outdoor professions—construction (GB 20653 Class 2, plus a battery-free FR/AS GB 8965.1 welding version), municipal sanitation (Class 2/3 passive fleets with depot PCM tubs), traffic control (Class 3 hi-vis), and delivery couriers (≤450 g with wind-scoop chest vents)—all using perforated heat-transfer reflective strips that preserve back-vent breathability [8].\n\nFor one worker, HELIQORA restores breathing room under 42°C glare. Scaled across our Year-3 SOM of 80,000 workers, cutting baseline occupational heat injuries (0.95% ILO global average [1]) by just 25% prevents ~190 serious heat incidents a year and saves employers ~$1.4M+ in medical and downtime losses. Directly advancing four UN Sustainable Development Goals [9], HELIQORA protects worker health (**SDG 3**), delivers safer outdoor working conditions (**SDG 8**), replaces disposable gear with 50-wash modular, PFAS-free, bio-PCM design (**SDG 12**), and builds low-energy climate adaptation against extreme El Niño heat (**SDG 13**).\n\n| IP & Moat Layer | Protected Asset | Defensibility & Prior-Art Separation |\n| --- | --- | --- |\n| Utility Patent | Anti-short-circuit rear-collar negative-pressure shroud + 3.5 mm 3D spacer duct | Clearly departs from positive-blow waist-fan patents (US7120938B2, US12285060B2 [11]) via inverted collar extraction |\n| Invention Patent | Microclimate (T/RH) closed-loop PWM & 20-min physiological heat-alert state machine | Links real-time inside-garment sensing directly to stepless airflow and EHS early warning |\n| Trade Secret & Design | 10-piece zoned pattern grading, PFAS-free coating weight, 10s IP54 clip & perforated hi-vis | Cross-disciplinary textile-hardware coupling strengthened by field heat-calibration data |\n\n### Q5. Validation and Progress\n\nGood hardware rarely survives first contact with a real job site—and we learned that early. Our V0 sketch stitched flexible solar patches across the shoulders and threaded micro-tubing for water cooling. Tested against daily construction reality, both failed quickly: carrying steel pipes cracks thin photovoltaics and 50 industrial washes delaminate them, while silicone tubes kink when workers bend and risk leaks. Returning to first principles led us to V1’s dry modular design—separating a rugged 10-piece zoned shell from 10-second snap-off IP54 blowers and swappable 28°C PCM packs.\n\nBefore spending a dollar on tooling, we drafted the complete 175/96A (L-size) 10-piece pattern in Seamcult and passed automated geometry, seam-length, and completeness audits with zero errors and zero warnings. Running the 2D assembly check caught inverted seam orientations on both the front-side panels and two-piece sleeves—saving sample rework before cutting fabric. Alongside the pattern, we locked a 14-parameter Fusion 360 shroud/CFD spec and our SHT40 firmware state machine.\n\nMost importantly, we went outside and listened. Across primary interviews with 18 municipal sanitation and construction workers [10], crews were eager for cooler workwear yet candid about why past gear stayed in lockers—stifling hi-vis vests, switches unusable through work gloves, snagging hems, and tight budgets. Their voice directly shaped our perforated vents, button-free automatic PWM, and 80/20 fleet package:\n\n| Validation Pillar | What We Built & Checked | Key Metric / Finding | Engineering Pivot |\n| --- | --- | --- | --- |\n| 2D Pattern (V1) | 10-piece 175/96A jacket audited in Seamcult | 0 errors/warnings; 110.0 cm chest (+14 cm); 49.34 cm collar; +1.69 cm sleeve ease | Fixed front/sleeve seam reversals; added B-zone underarm gussets |\n| Hardware & Firmware | 14-param Fusion 360 spec + SHT40 state machine | 4010/5010 shroud (≥60% open grille); 10s sample cycle; 55°C cutoff | Flagged collar airflow short-circuit as #1 SimScale CFD gate |\n| Field Discovery | Primary interviews: n=18 sanitation & construction workers [10] | Strong adoption interest; cited hi-vis sweat trap, gloves, snags & cost | Added perforated hi-vis, zero-button PWM & 80/20 fleet tiering |\n\nCandidly, our 5–7°C cooling target is currently a physics model anchored on peer-reviewed radiative-cooling baselines (3–5°C [2][3]) plus evaporative and PCM enthalpy calculations; bench calibration comes next. Our 12-month roadmap matches Section 10’s seed budget: Months 1–3 complete 50-wash optical/OMMC screening, SimScale collar CFD, and N=20 heated-plate + solar-lamp bench trials; Months 4–6 fabricate 50 pilot garments (40 Passive, 10 Active Pro), file provisional patents, and pass GB 20653 / UPF 50+ / UN38.3 certifications; Months 7–12 run a 30-worker summer A/B trial to publish verified thermal-load and productivity ROI.\n\n### Q6. Market\n\nOur beachhead market is clear and immediate: mid-to-large construction contractors, municipal sanitation departments, and traffic or utility fleets operating across 35–42°C summer corridors. These 100-to-500-worker teams carry steep heatstroke liability, yet cannot justify $300+ military cooling vests. Once established there, the same lightweight platform expands naturally into gig-economy delivery fleets. When EHS directors evaluate summer PPE, three practical realities govern every purchase order: certified high-visibility and UV protection (GB 20653 / ANSI 107 / UPF 50+), 50-wash durability with zero daily maintenance headaches, and single-season payback inside four months through avoided heat downtime.\n\nTo fit real fleet budgets without sacrificing protection for high-risk crews, we offer a blended 80/20 deployment per 200-worker site: 160 HELIQORA Passive shells ($38) plus 40 Active Pro kits ($98) for $10,000 upfront, paired with $2,000/year in modular PCM, fan-pod, and shell refreshes—yielding a clean $12,000 average annual contract value (ACV):\n\n| Market Tier | Target Scope | Bottom-Up Calculation & Source | Annual Value |\n| --- | --- | --- | --- |\n| TAM | Global protective workwear | Global market valuation ($2.31B cooling fabric sub-segment, 6.8% CAGR) [5][6] | $19.6 Billion |\n| SAM | China & U.S. Sunbelt high-heat fleets | 40,000 fleets (~4% of 167.7K China NBS + 919K U.S. Census firms [12]) × $12K ACV | $480 Million |\n| SOM (Yr 3) | Regional beachhead (80,000 workers) | 400 enterprise accounts (1.0% of SAM) × $12,000 ACV | $4.8 Million |\n\nSelling in industrial PPE means serving three distinct stakeholders at once. Frontline workers are the end users who decide whether a garment gets worn or left behind; EHS directors and site managers are the buyers signing the spec; corporate PPE budgets, municipal tenders, and workers’ compensation insurers are the payers funding prevention to avoid costly claims. Supported by functional textile mills, Shenzhen brushless micro-blower OEMs, SGS/Intertek labs, and regional PPE wholesalers, HELIQORA aligns comfort for the wearer with measurable risk reduction for the buyer.\n\n### Q7. Competition\n\nIn the field, HELIQORA competes head-to-head with established waist-fan jackets (Makita, Kuchofuku), phase-change ice vests (Techniche, Glacier Tek), wearable Peltier neck coolers (Sony Reon Pocket), and the stubborn default of standard cotton hi-vis uniforms:\n\n| Comparison | HELIQORA (Passive / Active Pro) | Makita / Kuchofuku Fan Jacket | Techniche PCM Ice Vest | Standard Cotton Hi-Vis |\n| --- | --- | --- | --- | --- |\n| Unit Price | $38 / $98 | $140–$220 (with battery kit) | $160–$320 | $12–$20 |\n| ≥38°C Sun Cooling | 3–5°C / 5–7°C target; ≥8h | Blows hot ambient air; inflates | 1.5–2h before melt saturation | 0°C (traps sweat >85% RH) |\n| Ergonomics & Safety | Slim anti-snag; 10s wash; alert | Ballooning snag risk; no alert | 1.8–2.5 kg heavy; freezer needed | Zero heatstroke warning |\n| Key Trade-off | New brand; certs underway | Fails in dry glare; no IR shield | Heavy; short cooling window | High heatstroke liability |\n\nWearable Peltier neck coolers ($150–$200) also fall short for heavy labor: low thermoelectric efficiency (COP < 0.6) rejects waste heat right at the collar and cools less than 3% of torso skin.\n\nWe are equally candid about where we start behind. First, as a new entrant, we do not yet hold the brand trust conservative EHS buyers place in legacy suppliers. Second, earning textile, hi-vis, and battery certifications takes real lead time. We close both gaps pragmatically—offering low-risk 80/20 paid summer pilots, accredited SGS/GB/ANSI lab test reports, and proven industrial micro-blowers (Delta/Sunon) so customers never gamble on motor reliability.\n\n**Our Positioning**: For construction, municipal, and utility fleets tired of choosing between heavy two-hour ice vests and ballooning hot-air fan jackets, HELIQORA is the only first-principles modular workwear system uniting fail-safe passive radiative cooling, slim negative-pressure moisture extraction, and automated heatstroke alerts at a fleet-wide price.\n\n### Q8. Go-to-Market\n\nOur first paying customers will be regional Tier-2 construction subcontractors and municipal sanitation depots (100–300 workers per site) across subtropical summer corridors—teams with short one-to-two-person decision chains and immediate summer heat-liability pressure.\n\nBecause each account represents a $12,000 ACV, we skip noisy consumer social ads and go straight to consultative B2B sales paired with regional PPE wholesalers. Side-by-side infrared thermal-camera demos at EHS expos let safety directors see the surface cooling difference in seconds, while subsidized 30-worker summer A/B pilots turn curiosity into proof—keeping blended customer acquisition cost (CAC) below $1,200 per fleet (10:1 first-year revenue-to-CAC; 5.5x gross-profit payback).\n\nPublished thermal-load and productivity case studies from our first 5–10 regional pilots become our strongest sales engine, opening national PPE catalogs, municipal tenders, and utility contracts in Years 2–3.\n\n### Q9. Business Model\n\nProtecting workers long-term only works if the business funds itself. HELIQORA pairs upfront B2B fleet deployments—80% Passive shells ($38) and 20% Active Pro flagship kits ($98)—with recurring modular refreshes ($10/worker/year across replacement 28°C PCM packs, IP54 fan pods, and Year-2 shells). Priced 45% below $180 competing fan or ice gear, a $10,000 initial 200-worker order pays for itself in one summer simply by preventing a single $10,000 heatstroke incident.\n\n| Active Pro Unit COGS / BOM | Pilot (100u) | Scale (1,000+u) | Scale Cost-Down Driver |\n| --- | --- | --- | --- |\n| Zoned A/B Fabrics, 3D Spacer, Hi-Vis & Cut-Sew | $22.00 | $15.50 | Mill-direct rolls & volume CMT |\n| Dual IP54 4010/5010 Blowers, 55°C Battery & 3× PCM | $30.00 | $21.50 | Shenzhen OEM tiers + mold amortization |\n| SHT40 Sensor, MCU, PWM & Haptic Alert PCB | $4.00 | $2.50 | Automated SMT + conformal coating |\n| Packaging, QC, Freight & Warranty Reserve | $6.00 | $4.50 | Bulk B2B carton fulfillment |\n| Total Active Pro Unit COGS | $62.00 | $44.00 | -29.0% scale cost reduction |\n| Price / Gross Margin (Active Pro) | $98 / 36.7% | $98 / 55.1% | Margin expands: $36.00 → $54.00 |\n\nOn our Passive Base SKU ($38), unit COGS improves from $23.00 in pilot runs to $16.00 at scale (57.9% gross margin, $22.00 contribution). Across the 80/20 fleet mix, weighted scale contribution margin reaches $28.40 per garment (0.8×$22 + 0.2×$54; ~56.8% blended gross margin). Annual fixed operating expenses—R&D, certifications, IP, and B2B sales—total $108,000, while 40% B2B upfront deposits bridge mill and OEM payment cycles across 30-day invoicing. Break-even arrives at 3,803 blended garments (~19 enterprise fleets) in Year 2, scaling cleanly from 10 pilot fleets ($120K Year 1) to 60 fleets ($720K Year 2) and 400 fleets ($4.8M Year 3 SOM).\n\n### Q10. Fundraising\n\nTo execute our 12-month validation and certification roadmap, we are seeking **$45,000 in current-round seed funding**, allocated across four milestone-linked tranches:\n\n| Use of Funds ($45,000 Current Round) | Amount | Share | Q5 Milestone Unlocked |\n| --- | --- | --- | --- |\n| Fabric Sourcing, Shroud Tooling & 50u Pilot Batch | $18,000 | 40% | M2: 40 Passive + 10 Active Pro units |\n| 50-Wash/CFD Tests, Safety Certs & Patent | $13,500 | 30% | M1–M2: GB 20653/UPF/UN38.3 + IP |\n| 30-Worker Summer Trial & EHS Demos | $9,000 | 20% | M3: Verified heat-ROI case studies |\n| Supply-Chain & Certification Contingency | $4,500 | 10% | Lab re-test & mold tweak buffer |\n\nTo avoid early dilution, we will fund this **$45,000** round primarily through non-dilutive Conrad Challenge awards, university/climate-health grants, and paid pilot deposits. Once our 30-worker summer trial proves repeatable ROI, we will raise a **$200,000 follow-on pre-seed round** from climate-tech angels to launch 1,000-unit scale production.\n\n### References\n\n[1] International Labour Organization (ILO). (2024). Heat at work: Implications for safety and health — A global review of the science, policy and practice. Geneva: ILO. https://www.ilo.org/publications/heat-work-implications-safety-and-health\n[2] Zeng, S., Pian, S., Su, M., Wang, Z., Wu, M., Liu, X., ... Tao, G. (2021). Hierarchical-morphology metafabric for scalable passive daytime radiative cooling. Science, 373(6555), 692–696. https://doi.org/10.1126/science.abi5484\n[3] The Hong Kong Polytechnic University (PolyU). (2025, September 15). PolyU scholars pioneer smart and sustainable personal cooling technologies (Omni-Cool-Dry™). https://www.polyu.edu.hk/sc/media/media-releases/2025/0915_polyu-scholars-pioneer-smart-and-sustainable-personal-cooling-technologies/\n[4] Textile Leader (纺织导报). (2024). Thermoregulation mechanism and innovation of bidirectional phase-change coaxial fibers (Qingdao University of Science and Technology PEG/PVA research). https://www.texleader.com.cn/article-34836.html\n[5] Vantage Market Research. (2025). Protective Workwear Market Size, Share & Trends Analysis Report (Global Valuation $19.6B in 2025).\n[6] Fortune Business Insights & Grand View Research. (2025). Cooling Fabrics Market Size, Share & Industry Analysis ($2.0B–$2.31B in 2025, 6.8% CAGR).\n[7] U.S. Occupational Safety and Health Administration (OSHA). (2024). Heat Injury and Illness Prevention in Outdoor and Indoor Work Settings — Notice of Proposed Rulemaking (29 CFR 1910.148). U.S. Department of Labor.\n[8] State Administration for Market Regulation (SAMR, China). (2020). GB 20653-2020 Protective clothing — Occupational high-visibility warning clothing; GB 8965.1-2020 Flame-retardant clothing; GB/T 18830-2009 Textiles — Solar UV protective properties (UPF 50+).\n[9] United Nations. (2024). The Sustainable Development Goals Report 2024: SDG 3 (Good Health and Well-Being), SDG 8 (Decent Work and Economic Growth), SDG 12 (Responsible Consumption and Production), and SDG 13 (Climate Action). https://unstats.un.org/sdgs/report/2024/\n[10] Team HELIQORA. (2026). Primary Field Discovery Interviews (n = 18 municipal sanitation and construction workers) & Engineering Validation Log (Seamcult 10-Piece 175/96A Pattern Audit). Conducted by Team HELIQORA, 2026.\n[11] Ichigaya, H. (2006 / 2026). Cooling cloths (US7120938B2) & Garment body for fan-equipped garment (US12285060B2). Kuchofuku Co., Ltd. / SFT Laboratory. Google Patents prior-art search.\n[12] National Bureau of Statistics of China (NBS). (2025). Number of Qualified Construction Enterprises (~167,731); U.S. Census Bureau & Bureau of Labor Statistics (BLS). (2024–2025). County Business Patterns — Construction Establishments (~919,000+).\n[13] World Meteorological Organization (WMO) & NOAA Climate Prediction Center. (2024–2026). State of the Global Climate & El Niño/Southern Oscillation (ENSO) Diagnostic Advisories: escalating super-El Niño warming risks and extreme 40°C+ heatwave intensification.";
+    const RAW_REFS = "[1] International Labour Organization (ILO). (2024). Heat at work: Implications for safety and health — A global review of the science, policy and practice. Geneva: ILO. https://www.ilo.org/publications/heat-work-implications-safety-and-health\n[2] Zeng, S., Pian, S., Su, M., Wang, Z., Wu, M., Liu, X., ... Tao, G. (2021). Hierarchical-morphology metafabric for scalable passive daytime radiative cooling. Science, 373(6555), 692–696. https://doi.org/10.1126/science.abi5484\n[3] The Hong Kong Polytechnic University (PolyU). (2025, September 15). PolyU scholars pioneer smart and sustainable personal cooling technologies (Omni-Cool-Dry™). https://www.polyu.edu.hk/sc/media/media-releases/2025/0915_polyu-scholars-pioneer-smart-and-sustainable-personal-cooling-technologies/\n[4] Textile Leader (纺织导报). (2024). Thermoregulation mechanism and innovation of bidirectional phase-change coaxial fibers (Qingdao University of Science and Technology PEG/PVA research). https://www.texleader.com.cn/article-34836.html\n[5] Vantage Market Research. (2025). Protective Workwear Market Size, Share & Trends Analysis Report (Global Valuation $19.6B in 2025).\n[6] Fortune Business Insights & Grand View Research. (2025). Cooling Fabrics Market Size, Share & Industry Analysis ($2.0B–$2.31B in 2025, 6.8% CAGR).\n[7] U.S. Occupational Safety and Health Administration (OSHA). (2024). Heat Injury and Illness Prevention in Outdoor and Indoor Work Settings — Notice of Proposed Rulemaking (29 CFR 1910.148). U.S. Department of Labor.\n[8] State Administration for Market Regulation (SAMR, China). (2020). GB 20653-2020 Protective clothing — Occupational high-visibility warning clothing; GB 8965.1-2020 Flame-retardant clothing; GB/T 18830-2009 Textiles — Solar UV protective properties (UPF 50+).\n[9] United Nations. (2024). The Sustainable Development Goals Report 2024: SDG 3 (Good Health and Well-Being), SDG 8 (Decent Work and Economic Growth), SDG 12 (Responsible Consumption and Production), and SDG 13 (Climate Action). https://unstats.un.org/sdgs/report/2024/\n[10] Team HELIQORA. (2026). Primary Field Discovery Interviews (n = 18 municipal sanitation and construction workers) & Engineering Validation Log (Seamcult 10-Piece 175/96A Pattern Audit). Conducted by Team HELIQORA, 2026.\n[11] Ichigaya, H. (2006 / 2026). Cooling cloths (US7120938B2) & Garment body for fan-equipped garment (US12285060B2). Kuchofuku Co., Ltd. / SFT Laboratory. Google Patents prior-art search.\n[12] National Bureau of Statistics of China (NBS). (2025). Number of Qualified Construction Enterprises (~167,731); U.S. Census Bureau & Bureau of Labor Statistics (BLS). (2024–2025). County Business Patterns — Construction Establishments (~919,000+).\n[13] World Meteorological Organization (WMO) & NOAA Climate Prediction Center. (2024–2026). State of the Global Climate & El Niño/Southern Oscillation (ENSO) Diagnostic Advisories: escalating super-El Niño warming risks and extreme 40°C+ heatwave intensification.";
+    const VIDEO_ACTS_META = [{"id": "act1", "code": "ACT 1", "words": 56, "targetSec": 25}, {"id": "act2", "code": "ACT 2", "words": 71, "targetSec": 30}, {"id": "act3", "code": "ACT 3", "words": 142, "targetSec": 60}, {"id": "act4", "code": "ACT 4", "words": 130, "targetSec": 60}, {"id": "act5", "code": "ACT 5", "words": 113, "targetSec": 55}, {"id": "act6", "code": "ACT 6", "words": 57, "targetSec": 30}, {"id": "act7", "code": "ACT 7", "words": 44, "targetSec": 25}];
+    const VIDEO_RAW_EN_MAP = {"act1": "Forecasters warn we are approaching what could become the strongest El Niño on record, threatening prolonged 40-degree heatwaves across our cities. Yet construction and sanitation crews cannot move indoors beneath mandatory hi-vis gear. According to the ILO, extreme heat already exposes 2.41 billion workers and kills 18,970 annually. After interviewing 18 frontline workers, we engineered HELIQORA.", "act2": "Existing cooling gear faces a sharp trade-off. Positive-pressure waist-fan jackets blow hot ambient air onto skin above 38 degrees while ballooning into scaffolding snag hazards. Phase-change ice vests weigh two kilograms and saturate within two hours. Stepping back to first principles, thermal balance obeys Q_net equals solar plus metabolic heat minus radiation and evaporation. Sustained cooling requires rejecting solar load while continuously extracting saturated sweat vapor at 2.4 megajoules per kilogram.", "act3": "Our design combines mid-infrared radiative cooling through the 8-to-13-micron atmospheric window with evaporative boundary-layer physics. To break legacy trade-offs, we applied three TRIZ principles. First, TRIZ 13, Inversion: instead of waist fans inflating the torso, dual rear-collar micro-blowers draw humid air outward through a 3.5-millimeter crush-resistant 3D honeycomb spine spacer, staying slim under five-point harnesses. Second, TRIZ 1, Segmentation: we separate sun-exposed radiative twill from sweat-wicking gradient mesh and 180-gram 28-degree plant-based phase-change packs, with 10-second snap-off electronics for 50 industrial washes.\n\nHere is the closed loop via TRIZ 15, Dynamics. Every 10 seconds, a spine SHT40 sensor reads temperature and humidity. Below 34.5 degrees, blowers sleep at zero decibels; during sweat spikes, stepless PWM ramps extraction up, extending shift runtime 40 percent. If heat index stays above 40 degrees for 20 minutes, a waist motor vibrates to warn against silent heatstroke.", "act4": "Moving from physics to engineering, we drafted a 10-piece 175-96A jacket pattern in Seamcult with 110-centimeter chest ease, a 49.3-centimeter stand collar, underarm wicking gussets, and perforated reflective strips that never seal the back vent.\n\nIn our V0 concept, we evaluated flexible shoulder solar panels and water-cooling tubing, but dropped both after auditing job-site pipe-carrying wear and 50-wash durability in favor of dry modular pods. Our Fusion 360 collar shroud houses IP54 4010 or 5010 blowers behind 2.8-millimeter anti-entanglement grilles. Electronics split into three blocks: a 55-degree thermal-cutoff battery, an SHT40-MCU core, and a conformal-coated PWM and haptic board drawing about 1.8 watts.\n\nDaily use takes three steps: workers snap in the pods, work hands-free while cooling and alerts run automatically, and strip electronics in 10 seconds before industrial washing.", "act5": "Before cutting fabric, our Seamcult 2D assembly check caught front-side and two-piece sleeve seam reversals immediately, letting us fix both and pass automated audit with zero errors and zero warnings.\n\nNext, we interviewed 18 frontline sanitation and construction workers. They strongly welcomed cooling workwear but flagged sweat-trapping hi-vis vests, switches unusable with work gloves, snag risks, and tight fleet budgets. Those insights drove our perforated reflective layout, button-free SHT40 control, and 80-to-20 fleet pricing: 38 dollars passive and 98 dollars Active Pro, roughly 45 percent below 140-to-320-dollar fan jackets and ice vests.\n\nTo verify our modeled 5-to-7-degree target physically, our next bench stage runs SimScale collar CFD and 20 controlled 37-degree heated-plate trials.", "act6": "Safety and sustainability guide every boundary. Unpowered, the shell keeps a 3-to-5-degree passive floor; electronics use IP54 potting and 55-degree cutoffs; fabrics stay PFAS-free, and welding crews get a battery-free flame-retardant variant—advancing UN SDGs 3, 8, 12, and 13. Candidly, our 5-to-7-degree target remains a physics model, and preventing collar airflow short-circuiting is our top CFD gate.", "act7": "Over the next twelve months, we will complete 50-wash optical screening, collar CFD, and heated-plate bench calibration, fabricate 50 certified pilot garments, and launch a 30-worker summer field trial with regional construction and sanitation crews. We are Team HELIQORA—thank you for reviewing our work."};
+    const VIDEO_RAW_EN_FULL = "[ACT 1 · 0:00 – 0:25 · Ziqing Yang]\nForecasters warn we are approaching what could become the strongest El Niño on record, threatening prolonged 40-degree heatwaves across our cities. Yet construction and sanitation crews cannot move indoors beneath mandatory hi-vis gear. According to the ILO, extreme heat already exposes 2.41 billion workers and kills 18,970 annually. After interviewing 18 frontline workers, we engineered HELIQORA.\n\n[ACT 2 · 0:25 – 0:55 · Ziqing Yang]\nExisting cooling gear faces a sharp trade-off. Positive-pressure waist-fan jackets blow hot ambient air onto skin above 38 degrees while ballooning into scaffolding snag hazards. Phase-change ice vests weigh two kilograms and saturate within two hours. Stepping back to first principles, thermal balance obeys Q_net equals solar plus metabolic heat minus radiation and evaporation. Sustained cooling requires rejecting solar load while continuously extracting saturated sweat vapor at 2.4 megajoules per kilogram.\n\n[ACT 3 · 0:55 – 1:55 · Ziqing Yang / Xingyu Chen]\nOur design combines mid-infrared radiative cooling through the 8-to-13-micron atmospheric window with evaporative boundary-layer physics. To break legacy trade-offs, we applied three TRIZ principles. First, TRIZ 13, Inversion: instead of waist fans inflating the torso, dual rear-collar micro-blowers draw humid air outward through a 3.5-millimeter crush-resistant 3D honeycomb spine spacer, staying slim under five-point harnesses. Second, TRIZ 1, Segmentation: we separate sun-exposed radiative twill from sweat-wicking gradient mesh and 180-gram 28-degree plant-based phase-change packs, with 10-second snap-off electronics for 50 industrial washes.\n\nHere is the closed loop via TRIZ 15, Dynamics. Every 10 seconds, a spine SHT40 sensor reads temperature and humidity. Below 34.5 degrees, blowers sleep at zero decibels; during sweat spikes, stepless PWM ramps extraction up, extending shift runtime 40 percent. If heat index stays above 40 degrees for 20 minutes, a waist motor vibrates to warn against silent heatstroke.\n\n[ACT 4 · 1:55 – 2:55 · Zixu Wang / Xingyu Chen / Miduo Dai]\nMoving from physics to engineering, we drafted a 10-piece 175-96A jacket pattern in Seamcult with 110-centimeter chest ease, a 49.3-centimeter stand collar, underarm wicking gussets, and perforated reflective strips that never seal the back vent.\n\nIn our V0 concept, we evaluated flexible shoulder solar panels and water-cooling tubing, but dropped both after auditing job-site pipe-carrying wear and 50-wash durability in favor of dry modular pods. Our Fusion 360 collar shroud houses IP54 4010 or 5010 blowers behind 2.8-millimeter anti-entanglement grilles. Electronics split into three blocks: a 55-degree thermal-cutoff battery, an SHT40-MCU core, and a conformal-coated PWM and haptic board drawing about 1.8 watts.\n\nDaily use takes three steps: workers snap in the pods, work hands-free while cooling and alerts run automatically, and strip electronics in 10 seconds before industrial washing.\n\n[ACT 5 · 2:55 – 3:50 · Zixu Wang / Yicheng Feng]\nBefore cutting fabric, our Seamcult 2D assembly check caught front-side and two-piece sleeve seam reversals immediately, letting us fix both and pass automated audit with zero errors and zero warnings.\n\nNext, we interviewed 18 frontline sanitation and construction workers. They strongly welcomed cooling workwear but flagged sweat-trapping hi-vis vests, switches unusable with work gloves, snag risks, and tight fleet budgets. Those insights drove our perforated reflective layout, button-free SHT40 control, and 80-to-20 fleet pricing: 38 dollars passive and 98 dollars Active Pro, roughly 45 percent below 140-to-320-dollar fan jackets and ice vests.\n\nTo verify our modeled 5-to-7-degree target physically, our next bench stage runs SimScale collar CFD and 20 controlled 37-degree heated-plate trials.\n\n[ACT 6 · 3:50 – 4:20 · Miduo Dai]\nSafety and sustainability guide every boundary. Unpowered, the shell keeps a 3-to-5-degree passive floor; electronics use IP54 potting and 55-degree cutoffs; fabrics stay PFAS-free, and welding crews get a battery-free flame-retardant variant—advancing UN SDGs 3, 8, 12, and 13. Candidly, our 5-to-7-degree target remains a physics model, and preventing collar airflow short-circuiting is our top CFD gate.\n\n[ACT 7 · 4:20 – 4:45 · Yicheng Feng / Full Team]\nOver the next twelve months, we will complete 50-wash optical screening, collar CFD, and heated-plate bench calibration, fabricate 50 certified pilot garments, and launch a 30-worker summer field trial with regional construction and sanitation crews. We are Team HELIQORA—thank you for reviewing our work.";
+    const VIDEO_RAW_MD_FULL = "# HELIQORA — Conrad Challenge 5-Minute Product Video Script & 7-Act Storyboard\n\n> **Verified Narration Length**: **613 English words** → **4:43 / 5:00 at 130 wpm** (17s safety buffer under the 5:00 hard cap).\n> **4 Hard Standards Checked**: Duration 4:25–4:45 · Honest footage labels (`CAD Concept`, `2D Pattern Audit`, `Primary Interviews n=18`, `Planned Bench Test`) · Zero hype words · 8–12s visual pacing.\n> **Team Roster (5 Members)**: Ziqing Yang (Captain), Zixu Wang, Xingyu Chen, Miduo Dai, Yicheng Feng.\n\n## ACT 1 · 最强厄尔尼诺预警与痛点切入 / Incoming Super El Niño & Grounded Entry (0:00 – 0:25 · 56 words · ~26s @ 130 wpm)\n**Speaker**: Ziqing Yang（队长 · 热工面料）\n**Goal**: 用 25 秒从“即将迎来有气象记录以来最强厄尔尼诺”的紧迫气候预警切入，立刻落到 40°C 户外工地/环卫现场 + ILO 权威数据 + 18 人一线访谈引出 HELIQORA。\n\n**Visual Plan**:\n- 0:00–0:08：WMO / NOAA 太平洋海温升温预警与超级厄尔尼诺热浪地图速切，立刻硬切至烈日下高架桥钢筋工/环卫工人汗湿作业的纪实镜头\n- 0:08–0:17：叠出 ILO 2024 职业高温伤亡数据与团队访谈 18 名一线环卫/建筑工人纪实卡片\n- 0:17–0:25：队长 Ziqing Yang 自然出镜，手持 HELIQORA 分区图纸引出项目名\n\n**On-Screen Overlays & Honest Footage Tags**:\n- `WMO / NOAA ENSO Outlook: Approaching Potentially Strongest El Niño on Record`\n- `ILO 2024: 2.41B Workers Exposed · 18,970 Preventable Deaths/yr`\n- `Primary Field Discovery: n = 18 Sanitation & Construction Workers`\n- `HELIQORA · Modular Heat-Protective Workwear`\n\n**English Voiceover**:\nForecasters warn we are approaching what could become the strongest El Niño on record, threatening prolonged 40-degree heatwaves across our cities. Yet construction and sanitation crews cannot move indoors beneath mandatory hi-vis gear. According to the ILO, extreme heat already exposes 2.41 billion workers and kills 18,970 annually. After interviewing 18 frontline workers, we engineered HELIQORA.\n\n**中文提词对照**:\n气象机构正发出预警：我们即将迎来可能成为有气象记录以来最强的超级厄尔尼诺事件，持续 40°C 以上的热浪正逼近每一座城市。然而，建筑工人和环卫工人无法躲进室内，仍必须裹在强制反光服下作业。国际劳工组织（ILO）指出，极端高温每年已波及 24.1 亿名劳动者并夺走 18,970 条生命。在实地访谈了 18 名一线工人后，我们设计了 HELIQORA。\n\n## ACT 2 · 第一性原理与核心矛盾 / First Principles & Core Contradiction (0:25 – 0:55 · 71 words · ~33s @ 130 wpm)\n**Speaker**: Ziqing Yang（队长 · 热工面料）\n**Goal**: 剥离行业惯性假设，指出传统腰挂正压风扇服与相变冰背心卡死的工程矛盾，用极简热平衡公式还原第一性原理需求。\n\n**Visual Plan**:\n- 0:25–0:40：左右分屏展示现有主流方案短板——红字标出腰挂风扇服“38°C+ 吹热风 + 鼓胀勾挂”与冰背心“2 kg 重 + 2h 融化失效”\n- 0:40–0:55：极简白板动态推演热平衡方程 Q_net = Q_solar + Q_metabolic − Q_rad − Q_evap，高亮 2.4 MJ/kg 汗液蒸发潜热\n\n**On-Screen Overlays & Honest Footage Tags**:\n- `Core Contradiction: Active Cooling Above 38°C vs. Slim Anti-Snag Mobility`\n- `Legacy Limits: Waist Fans Blow Hot Air & Inflate · Ice Vests Melt in 90–120 min`\n- `First-Principles Law: Q_net = Q_solar + Q_metabolic − Q_rad − Q_evap (2.4 MJ/kg Sweat Latent Heat)`\n\n**English Voiceover**:\nExisting cooling gear faces a sharp trade-off. Positive-pressure waist-fan jackets blow hot ambient air onto skin above 38 degrees while ballooning into scaffolding snag hazards. Phase-change ice vests weigh two kilograms and saturate within two hours. Stepping back to first principles, thermal balance obeys Q_net equals solar plus metabolic heat minus radiation and evaporation. Sustained cooling requires rejecting solar load while continuously extracting saturated sweat vapor at 2.4 megajoules per kilogram.\n\n**中文提词对照**:\n现有降温装备卡死在尖锐的工程矛盾里：腰挂正压风扇服在 38°C 以上会往皮肤吹热风，且衣身鼓胀极易勾挂脚手架；相变冰背心重达 2 公斤，不到 2 小时就融化饱和。退回第一性原理，人体热平衡遵循 Q_net = 太阳辐射 + 代谢产热 − 红外辐射 − 汗液蒸发。要实现全班持久降温，底层需求只有两件事：先拒止太阳热输入，再持续抽离饱和汗湿水汽，释放高达 2.4 MJ/kg 的蒸发潜热。\n\n## ACT 3 · 科学原理与 TRIZ 创新破局 / Scientific Mechanism & TRIZ Breakthrough (0:55 – 1:55 · 142 words · ~66s @ 130 wpm)\n**Speaker**: Ziqing Yang（前半段）+ Xingyu Chen（后半段）\n**Goal**: 全片技术核心：讲透 8–13 μm 辐射制冷与微边界层蒸发物理，点明 TRIZ #13（反向）、#1（分割）、#15（动态化）如何闭环化解三大死结。\n\n**Visual Plan**:\n- 0:55–1:12：太阳光谱反射（≥85–90%）与 8–13 μm 大气红外窗口散热动态剖面图（Physics Diagram）\n- 1:12–1:32：弹出 TRIZ #13 卡片：对比箭头反转——从“腰部正压吹入”反转为“后领微负压沿 3.5 mm 脊柱蜂窝风道向外抽湿”\n- 1:32–1:55：弹出 TRIZ #1（A/B/C 分区 + 10 秒快拆）与 TRIZ #15（SHT40 采样 → 无级 PWM → 20 分钟震动预警）Input→Process→Output 闭环动画\n\n**On-Screen Overlays & Honest Footage Tags**:\n- `Physics Diagram: 8–13 μm Mid-IR Window + Evaporative Boundary Layer`\n- `TRIZ #13 (Inversion): Rear-Collar Negative-Pressure Extraction (35–45 L/min, ~1.8 W)`\n- `TRIZ #1 (Segmentation): A/B/C Thermal Zones + 10s Quick-Detach Washability`\n- `TRIZ #15 (Dynamics): SHT40 10s Closed-Loop PWM + 20-min Heat-Index Alert`\n\n**English Voiceover**:\nOur design combines mid-infrared radiative cooling through the 8-to-13-micron atmospheric window with evaporative boundary-layer physics. To break legacy trade-offs, we applied three TRIZ principles. First, TRIZ 13, Inversion: instead of waist fans inflating the torso, dual rear-collar micro-blowers draw humid air outward through a 3.5-millimeter crush-resistant 3D honeycomb spine spacer, staying slim under five-point harnesses. Second, TRIZ 1, Segmentation: we separate sun-exposed radiative twill from sweat-wicking gradient mesh and 180-gram 28-degree plant-based phase-change packs, with 10-second snap-off electronics for 50 industrial washes.\n\nHere is the closed loop via TRIZ 15, Dynamics. Every 10 seconds, a spine SHT40 sensor reads temperature and humidity. Below 34.5 degrees, blowers sleep at zero decibels; during sweat spikes, stepless PWM ramps extraction up, extending shift runtime 40 percent. If heat index stays above 40 degrees for 20 minutes, a waist motor vibrates to warn against silent heatstroke.\n\n**中文提词对照**:\n【Ziqing Yang】我们的方案将 8–13 μm 大气透明窗口辐射制冷与微边界层蒸发物理结合，并用三项 TRIZ 原理打破行业死结。第一，TRIZ #13 反向作用：放弃腰部正压鼓衣，改用后领双微型鼓风机沿 3.5 mm 抗压 3D 蜂窝脊柱间隔网向外抽湿，背负五点安全带依然修身零勾挂。第二，TRIZ #1 分割原理：将暴晒区辐射制冷斜纹布、排汗区梯度网眼和 180 g 28°C 植物基相变冷袋按区解耦，全部电子件 10 秒快拆，满足 50 次工业水洗。\n\n【Xingyu Chen】第三，通过 TRIZ #15 动态化实现完整闭环。脊柱 SHT40 传感器每 10 秒采样衣内温湿度：低于 34.5°C 自动零噪音休眠；湿热飙升则无级 PWM 抽湿，令单班续航提升 40%；若衣内等效热负荷连续 20 分钟 ≥40°C，腰部马达立即三短震预警，拦截静默热射病。\n\n## ACT 4 · 工程设计 + 用户 3 步使用流程 / Engineering Architecture & 3-Step Worker Workflow (1:55 – 2:55 · 130 words · ~60s @ 130 wpm)\n**Speaker**: Zixu Wang（纸样）+ Xingyu Chen（CAD）+ Miduo Dai（电路/流程）\n**Goal**: 把原理落地为可制造图纸：展示 Seamcult 10 片分区纸样、Fusion 360 风道罩与关键取舍（放弃柔性光伏/水冷管）、三模块电路，以及 15 秒工人 3 步日常流程。\n\n**Visual Plan**:\n- 1:55–2:12：展示 Seamcult 175/96A 10 片工业纸样总图与 A/B 分区标注（2D Pattern Audit），特写腋下 B 区插片与镂空反光条\n- 2:12–2:28：展示 Fusion 360 后领 4010/5010 风道罩剖面（2.8 mm 防卷入格栅、10 秒 IP54 卡扣），并交代 V0→V1 放弃光伏/水冷管的工程取舍\n- 2:28–2:42：分色块高亮三模块电路框图（55°C 过温断电电池 → SHT40/MCU 主控 → PWM/震动预警三防 PCB，总功耗 ~1.8 W）\n- 2:42–2:55：工人 3 步日常使用分镜图（① 上班 10 秒扣入风道与电池 ② 作业全程免按键自动调速预警 ③ 下班 10 秒拆下直接丢进洗衣机）\n\n**On-Screen Overlays & Honest Footage Tags**:\n- `2D Pattern Audit (Seamcult · 175/96A · 10 Pieces · 0 Errors / 0 Warnings)`\n- `CAD Concept (Fusion 360) · 4010/5010 Collar Shroud · 2.8 mm Anti-Snag Grille`\n- `System Circuit Architecture · 55°C Cutoff Battery · Total Active Power ~1.8 W`\n- `Worker Workflow: 1. Snap In (10s) → 2. Hands-Free Auto Cooling → 3. Strip & Wash`\n\n**English Voiceover**:\nMoving from physics to engineering, we drafted a 10-piece 175-96A jacket pattern in Seamcult with 110-centimeter chest ease, a 49.3-centimeter stand collar, underarm wicking gussets, and perforated reflective strips that never seal the back vent.\n\nIn our V0 concept, we evaluated flexible shoulder solar panels and water-cooling tubing, but dropped both after auditing job-site pipe-carrying wear and 50-wash durability in favor of dry modular pods. Our Fusion 360 collar shroud houses IP54 4010 or 5010 blowers behind 2.8-millimeter anti-entanglement grilles. Electronics split into three blocks: a 55-degree thermal-cutoff battery, an SHT40-MCU core, and a conformal-coated PWM and haptic board drawing about 1.8 watts.\n\nDaily use takes three steps: workers snap in the pods, work hands-free while cooling and alerts run automatically, and strip electronics in 10 seconds before industrial washing.\n\n**中文提词对照**:\n【Zixu Wang】从原理落地到工程制造，我们在 Seamcult 完成了 175/96A 全套 10 片工业纸样：110 cm 活动胸围、49.3 cm 立领、B 区腋下排汗插片，以及不封死背部风道的分段镂空反光条。\n\n【Xingyu Chen】在 V0 方案中，我们曾评估过肩部柔性光伏片与微管水冷，但在审计工地扛管磨损与 50 次水洗寿命后，果断舍弃两者、转向干式模块化方案。Fusion 360 后领导流罩内嵌 IP54 4010/5010 鼓风机与 2.8 mm 防卷入格栅。\n\n【Miduo Dai】电子系统分为三大模块：55°C 过温断电电池包、SHT40/MCU 主控核心，以及三防涂覆的 PWM 与震动预警板，主动功耗仅约 1.8 W。一线日常只需三步：上班 10 秒扣入模组、全程免按键自动降温预警、下班 10 秒快拆即可整衣工业机洗。\n\n## ACT 5 · 验证迭代（审计 + 调研）与量化对标 / Iterative Verification, Field Discovery & Benchmark (2:55 – 3:50 · 113 words · ~52s @ 130 wpm)\n**Speaker**: Zixu Wang（纸样迭代）+ Yicheng Feng（18 人访谈与对标）\n**Goal**: 诚实证明工程真实推进且不做假数据：展示 Seamcult 2D 拼合自检抓出的缝向反转 Bug、n=18 工人访谈驱动的三大改动、待测 CFD/热板台架计划，以及 3 行硬指标对标卡。\n\n**Visual Plan**:\n- 2:55–3:14：左右对比 Seamcult 2D 拼合自检视图（02_body_assembly / 03_sleeve_assembly）——高亮提前捕获并修复的前片/两片袖缝向反转与 0 Error / 0 Warning 审计通过绿标\n- 3:14–3:34：展示 n = 18 名环卫与建筑工人一手访谈洞察卡 → 直接映射到“镂空反光 + 无按键自动调速 + 80/20 组合配发”三项改动，并诚实标注下一阶段 SimScale CFD 与 37°C 加热板实测台架\n- 3:34–3:50：弹出清晰 3 行量化对标表（HELIQORA $38/$98 vs. Makita/Kuchofuku $140–220 vs. Techniche 冰背心 $160–320）\n\n**On-Screen Overlays & Honest Footage Tags**:\n- `2D Pattern Audit (Seamcult): Caught & Fixed Seam Reversals → 0 Errors / 0 Warnings`\n- `Primary Interviews (n = 18 Sanitation & Construction Workers) → 3 Design Pivots`\n- `Planned Verification: SimScale P-Q Collar CFD + N=20 Heated-Plate Bench Test`\n- `Benchmark Card: HELIQORA ($38 / $98) vs. Waist Fans ($140–220) vs. Ice Vests ($160–320)`\n\n**English Voiceover**:\nBefore cutting fabric, our Seamcult 2D assembly check caught front-side and two-piece sleeve seam reversals immediately, letting us fix both and pass automated audit with zero errors and zero warnings.\n\nNext, we interviewed 18 frontline sanitation and construction workers. They strongly welcomed cooling workwear but flagged sweat-trapping hi-vis vests, switches unusable with work gloves, snag risks, and tight fleet budgets. Those insights drove our perforated reflective layout, button-free SHT40 control, and 80-to-20 fleet pricing: 38 dollars passive and 98 dollars Active Pro, roughly 45 percent below 140-to-320-dollar fan jackets and ice vests.\n\nTo verify our modeled 5-to-7-degree target physically, our next bench stage runs SimScale collar CFD and 20 controlled 37-degree heated-plate trials.\n\n**中文提词对照**:\n【Zixu Wang】在剪下第一块布之前，我们在 Seamcult 做的 2D 拼合自检当场抓出了前侧片和两片袖的缝向反转问题，迅速修正后以 0 错误、0 警告通过全部自动审计，提前消除了打版返工浪费。\n\n【Yicheng Feng】随后，我们实地访谈了 18 名一线环卫与建筑工人。他们对新工装充满期待，但犀利指出反光背心闷汗、戴手套没法按开关、勾挂隐患和车队预算吃紧四大痛点。这直接催生了我们的镂空反光条、零按键 SHT40 自动调速，以及 80/20 企业组合定价——被动版 $38、旗舰版 $98，较 $140–$320 的竞品风扇服与冰背心便宜约 45%。下一步，我们将立即开展 SimScale 领口 CFD 与 20 组 37°C 加热板实测台架，用实测数据标定 5–7°C 降幅模型。\n\n## ACT 6 · 安全/环保边界与已知局限 / Safety, Sustainability & Candid Limitation (3:50 – 4:20 · 57 words · ~26s @ 130 wpm)\n**Speaker**: Miduo Dai（嵌入式与安全）\n**Goal**: 展现超越同龄团队的工程成熟度：交代断电失效安全、55°C 过温断电、无氟防污与电焊无电合规，并坦诚说明当前核心工程局限。\n\n**Visual Plan**:\n- 3:50–4:06：四宫格安全合规与 UN SDG 对齐图（断电 3–5°C 失效安全 / 55°C 过温断电 + IP54 / PFAS-Free 无氟模块化耐用 / 呼应联合国 SDG 3·8·12·13）\n- 4:06–4:20：简洁标注 1 项当前坦诚局限（5–7°C 为文献基准叠加模型值，且后领负压气流短路风险是 CFD 头号校验项）\n\n**On-Screen Overlays & Honest Footage Tags**:\n- `Safety & Eco: Fail-Safe 3–5°C Passive · 55°C Cutoff · IP54 · PFAS-Free · Bio-PCM`\n- `UN SDG Alignment: SDG 3 (Health) · SDG 8 (Decent Work) · SDG 12 (Modular Reuse) · SDG 13 (Climate Action)`\n- `Candid Limitation: 5–7°C Modeled (Bench & CFD Short-Circuit Gate Next)`\n\n**English Voiceover**:\nSafety and sustainability guide every boundary. Unpowered, the shell keeps a 3-to-5-degree passive floor; electronics use IP54 potting and 55-degree cutoffs; fabrics stay PFAS-free, and welding crews get a battery-free flame-retardant variant—advancing UN SDGs 3, 8, 12, and 13. Candidly, our 5-to-7-degree target remains a physics model, and preventing collar airflow short-circuiting is our top CFD gate.\n\n**中文提词对照**:\n安全与可持续发展划定了我们的每一条工程红线。即便断电，外壳仍保留 3–5°C 失效安全被动降温基准；电子件具备 IP54 防护与 55°C 过温断电；面料坚持无氟整理与模块化耐用设计，明火电焊切换无电池阻燃版——全面呼应联合国 SDG 3、8、12 与 13 四大目标。我们也坦诚说明：5–7°C 降幅目前仍为物理模型推算，而消除后领负压气流短路是下一步 CFD 的头号攻坚项。\n\n## ACT 7 · 研发路线图与团队收尾 / 12-Month Roadmap & 5-Member Team Sign-Off (4:20 – 4:45 · 44 words · ~20s @ 130 wpm)\n**Speaker**: Yicheng Feng（路线图）+ 5 人全队同框收尾\n**Goal**: 给出与 Q5/Q10 种子预算完全一致的 3 步工程节点，5 位实名队员自然自信同框出镜收尾，留下专业可靠的评委印象。\n\n**Visual Plan**:\n- 4:20–4:32：三节点工程路线图动画（M1：50 次水洗 + CFD + 加热板实测 → M2：50 件样衣 + GB/UPF/UN38.3 认证 → M3：30 名工人夏季 A/B 实穿测试）\n- 4:32–4:45：5 位队员（Ziqing Yang, Zixu Wang, Xingyu Chen, Miduo Dai, Yicheng Feng）手持纸样与模型自然同框致谢，定格 HELIQORA Logo\n\n**On-Screen Overlays & Honest Footage Tags**:\n- `12-Month Roadmap: 1. 50-Wash / CFD / Bench → 2. 50-Unit Pilot & Certs → 3. 30-Worker Summer Trial`\n- `Advancing UN SDGs 3, 8, 12 & 13 · Team HELIQORA: Ziqing Yang · Zixu Wang · Xingyu Chen · Miduo Dai · Yicheng Feng`\n\n**English Voiceover**:\nOver the next twelve months, we will complete 50-wash optical screening, collar CFD, and heated-plate bench calibration, fabricate 50 certified pilot garments, and launch a 30-worker summer field trial with regional construction and sanitation crews. We are Team HELIQORA—thank you for reviewing our work.\n\n**中文提词对照**:\n【Yicheng Feng】未来 12 个月，我们将按三步稳健推进：首先完成 50 次水洗光学筛选、领口 CFD 与加热板台架校准；其次试制 50 件并完成安全认证；最后联合区域建筑与环卫车队开展 30 名工人夏季实地 A/B 测试。\n\n【全队同框】我们是 Team HELIQORA（Ziqing Yang、Zixu Wang、Xingyu Chen、Miduo Dai、Yicheng Feng）——感谢各位评委的审阅。\n";
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window.__t);
+      window.__t = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function copyStr(str, label) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(str).then(() => showToast('已复制：' + label));
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = str;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        showToast('已复制：' + label);
+      }
+    }
+
+    function secToMMSS(sec) {
+      const s = Math.max(0, Math.round(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return m + ':' + (r < 10 ? '0' : '') + r;
+    }
+
+    function switchView(target) {
+      document.querySelectorAll('.view-tab').forEach(b => b.classList.toggle('active', b.dataset.view === target));
+      document.getElementById('view-brief').classList.toggle('hidden', target !== 'brief');
+      document.getElementById('view-video').classList.toggle('hidden', target !== 'video');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateVideoTiming(wpmVal) {
+      let totalWords = 0;
+      VIDEO_ACTS_META.forEach(a => {
+        totalWords += a.words;
+        const sec = Math.round((a.words / wpmVal) * 60);
+        const navBadge = document.querySelector('.v-sec-badge[data-act="' + a.id + '"]');
+        if (navBadge) navBadge.textContent = sec + 's';
+        const rowStat = document.querySelector('.v-row-stat[data-act="' + a.id + '"]');
+        if (rowStat) rowStat.textContent = a.words + ' words · ' + sec + 's';
+        const cardStat = document.querySelector('.v-card-stat[data-act="' + a.id + '"]');
+        if (cardStat) cardStat.textContent = a.words + ' words · 约 ' + sec + 's';
+      });
+      const totalSec = Math.round((totalWords / wpmVal) * 60);
+      const formatted = secToMMSS(totalSec);
+      const big = document.getElementById('vTotalTimeDisplay');
+      const fill = document.getElementById('vProgressFill');
+      const buf = document.getElementById('vBufferTag');
+      const sideBadge = document.getElementById('vSideTotalBadge');
+      if (big) {
+        big.innerHTML = formatted + ' <span style="font-size:13px;color:#94A3B8">/ 5:00</span>';
+        big.classList.remove('warn', 'over');
+        if (totalSec > 300) big.classList.add('over');
+        else if (totalSec > 288) big.classList.add('warn');
+      }
+      if (fill) {
+        fill.style.width = Math.min(100, (totalSec / 300) * 100).toFixed(1) + '%';
+        fill.style.background = totalSec > 300 ? '#FB7185' : (totalSec > 288 ? '#FBBF24' : '#34D399');
+      }
+      if (buf) {
+        if (totalSec > 300) {
+          buf.textContent = '超时 ' + (totalSec - 300) + 's · 请调快语速至 130+ wpm';
+          buf.style.color = '#FB7185';
+        } else if (totalSec > 288) {
+          buf.textContent = '仅剩 ' + (300 - totalSec) + 's 缓冲 · 建议 130 wpm';
+          buf.style.color = '#FBBF24';
+        } else {
+          buf.textContent = '留白 ' + (300 - totalSec) + 's · 安全绿区';
+          buf.style.color = '#34D399';
+        }
+      }
+      if (sideBadge) sideBadge.textContent = formatted;
+    }
+
+    document.querySelectorAll('.view-tab').forEach(btn => {
+      btn.addEventListener('click', () => switchView(btn.dataset.view));
+    });
+    document.getElementById('sideJumpVideo').addEventListener('click', e => {
+      e.preventDefault();
+      switchView('video');
+    });
+    document.getElementById('sideBackBrief').addEventListener('click', e => {
+      e.preventDefault();
+      switchView('brief');
+    });
+
+    document.querySelectorAll('.v-overview-row').forEach(row => {
+      row.addEventListener('click', () => {
+        const targetEl = document.getElementById(row.dataset.jump);
+        if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+
+    document.getElementById('vWpmSelect').addEventListener('change', e => {
+      updateVideoTiming(Number(e.target.value));
+    });
+
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.body.classList.remove('mode-en', 'mode-zh');
+        if (btn.dataset.mode === 'en') document.body.classList.add('mode-en');
+        if (btn.dataset.mode === 'zh') document.body.classList.add('mode-zh');
+      });
+    });
+
+    document.querySelectorAll('.copy-btn[data-sec]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.sec;
+        copyStr(RAW_SECTIONS[id], id.toUpperCase() + ' 英文正式稿');
+      });
+    });
+
+    document.querySelectorAll('.copy-btn[data-vact]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.vact;
+        copyStr(VIDEO_RAW_EN_MAP[id], id.toUpperCase() + ' 英文口播稿');
+      });
+    });
+
+    document.getElementById('copyAllEnBtn').addEventListener('click', () => {
+      copyStr(RAW_FULL_EN, 'HELIQORA Conrad 英文商业计划书全文');
+    });
+
+    document.getElementById('copyRefsBtn').addEventListener('click', () => {
+      copyStr(RAW_REFS, 'References 列表');
+    });
+
+    document.getElementById('copyVideoEnBtn').addEventListener('click', () => {
+      copyStr(VIDEO_RAW_EN_FULL, '7 幕完整英文口播稿（4:43 @ 130 wpm）');
+    });
+
+    document.getElementById('copyVideoMdBtn').addEventListener('click', () => {
+      copyStr(VIDEO_RAW_MD_FULL, '7 幕完整双语分镜脚本 (Markdown)');
+    });
+
+    document.getElementById('downloadVideoMdBtn').addEventListener('click', () => {
+      const blob = new Blob([VIDEO_RAW_MD_FULL], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'HELIQORA_Conrad_Video_Script.md';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('已导出：HELIQORA_Conrad_Video_Script.md');
+    });
+
+    if (window.location.hash === '#video') switchView('video');
+  </script>
+</body>
+</html>
